@@ -1,0 +1,38 @@
+# Trip Planner
+
+PoC: a traveller asks an agent to plan a trip, closes the page, and gets a WhatsApp message with a link when the plan is ready (or has failed). Nothing is booked or paid. See `CLAUDE.md` for the architecture.
+
+## Local development
+
+Runs against a local Supabase stack — only its Postgres is used (no auth, no realtime, no storage). The Supabase CLI does all of it: `supabase/migrations` is a symlink to `drizzle-out/`, and `supabase/seed/local.sql` loads the fixture traveller, party, knowledge graph and catalogue (configured in `supabase/config.toml`).
+
+**Prerequisites:** Node (see `.nvmrc`), pnpm, Docker, [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started). On Windows, clone with `git config --global core.symlinks true`.
+
+```bash
+pnpm install
+cp .env.example .env.local  # defaults point at the local stack
+pnpm db:start               # start the stack and apply migrations + seed
+pnpm dev
+```
+
+Open http://localhost:3000. There is no login.
+
+| Command | What it does |
+|---|---|
+| `pnpm db:start` | Start the stack and apply new migrations |
+| `supabase stop` | Stop the stack; data is kept between runs |
+| `pnpm db:reset` | Wipe the local DB, re-run migrations and the seed |
+| `pnpm db:migration:generate` | Generate a migration from `server/services/drizzle/schema.ts` |
+| `pnpm db:migration:run` | Apply pending migrations to `NUXT_DATABASE_URL` |
+
+Studio: http://localhost:56323 · DB: `127.0.0.1:56322`. Ports are shifted to `563xx` (from the CLI's default `543xx`) so this stack can run alongside other local Supabase projects.
+
+- Generate migrations only with `pnpm db:migration:generate` — never `supabase migration new` (it would write into `drizzle-out/` behind Drizzle's journal).
+- WhatsApp (Twilio sandbox) and the agent's model provider need their own env vars once those services land; they are not in `.env.example` yet. A number only receives sandbox messages after it has joined the Twilio sandbox.
+
+## Deploy
+
+Push to `stage` or `master` runs `.github/workflows/deploy.yml`: `vercel build`, then `pnpm db:migration:run` against `MIGRATION_DATABASE_URL`, then `vercel deploy --prebuilt`. Migrations run after a successful build and must stay backward-compatible.
+
+**Troubleshooting**
+- Local DB in a weird state → `pnpm db:reset`, or `supabase stop --no-backup && pnpm db:start` for a from-scratch run.
