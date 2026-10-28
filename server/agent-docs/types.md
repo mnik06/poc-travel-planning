@@ -11,7 +11,6 @@ Zod schemas, enums, and TypeScript interfaces organized by audience.
 | Frontend-only, ≥2 files | `app/types/` | `app/types/plan.types.d.ts` |
 | Single file | inline, no `export` | inside the consuming `.ts` file |
 
-All examples are planned — `shared/schemas/` and `server/types/` are empty today.
 
 ## Naming
 

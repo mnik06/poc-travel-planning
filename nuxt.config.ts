@@ -62,6 +62,10 @@ export default defineNuxtConfig({
     databaseUrl: '',
     anthropicApiKey: '',
     agentModel: 'claude-sonnet-5-5',
+    ruleModel: 'claude-haiku-5-5',
+    agentRunTimeoutSeconds: 480,
+    // Runs mostly wait on the model; the real ceiling is the Anthropic rate limit (lower to 2–3 on a low tier)
+    agentWorkerConcurrency: 5,
     public: {
       appUrl: 'http://localhost:3000'
     }
@@ -71,6 +75,11 @@ export default defineNuxtConfig({
     typedPages: true
   },
   compatibilityDate: '2025-07-15',
+
+  // One always-on Fly machine: the queue worker lives in this process
+  nitro: {
+    preset: 'node-server'
+  },
 
   vite: {
     plugins: [

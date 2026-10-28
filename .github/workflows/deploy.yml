@@ -1,4 +1,4 @@
-name: Deploy to Vercel
+name: Deploy to Fly
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
 
 concurrency:
   group: deploy-${{ github.ref_name }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -15,10 +15,8 @@ jobs:
     timeout-minutes: 20
     environment: ${{ github.ref_name == 'master' && 'production' || 'stage' }}
     env:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-      VERCEL_TARGET: ${{ github.ref_name == 'master' && 'production' || 'stage' }}
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      FLY_APP: ${{ vars.FLY_APP }}
 
     steps:
       - uses: actions/checkout@v4
@@ -32,21 +30,17 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - run: npm i -g vercel@latest
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
 
-      - name: Pull Vercel environment
-        run: vercel pull --yes --environment=$VERCEL_TARGET --token=$VERCEL_TOKEN
+      # Build only first, so a broken build never touches the DB
+      - name: Build image
+        run: flyctl deploy --remote-only --build-only --push --app "$FLY_APP" --image-label "${{ github.sha }}"
 
-      - name: Build
-        env:
-          NITRO_PRESET: vercel
-        run: vercel build --target=$VERCEL_TARGET --token=$VERCEL_TOKEN
-
-      # After build so a broken build never touches the DB; migrations must stay backward-compatible
+      # Migrations must stay backward-compatible with the running release
       - name: Run migrations
         env:
           NUXT_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
         run: pnpm db:migration:run
 
       - name: Deploy
-        run: vercel deploy --prebuilt --target=$VERCEL_TARGET --token=$VERCEL_TOKEN
+        run: flyctl deploy --app "$FLY_APP" --image "registry.fly.io/$FLY_APP:${{ github.sha }}"

@@ -1,6 +1,6 @@
 import type { H3Event } from 'h3'
 
-import { repos } from '~~/server/repos'
+import { buildRepos } from '~~/server/repos'
 import { supabaseAuthAdminService } from '~~/server/services/supabase-auth-admin/supabase-auth-admin.service'
 import type { TSignUpReq } from '~~/shared/schemas/auth/SignUpReqSchema'
 
@@ -10,7 +10,14 @@ export const signUp = async (event: H3Event, { password, ...profile }: TSignUpRe
   const { id: subId } = await authAdmin.createUser({ email: profile.email, password })
 
   try {
-    return await repos.usersRepo.insertUser({ subId, ...profile })
+    // The traveller's person row is what facts and trips reference, so it is born with the user
+    return await useDrizzle().transaction(async (tx) => {
+      const txRepos = buildRepos(tx)
+      const user = await txRepos.usersRepo.insertUser({ subId, ...profile })
+      await txRepos.peopleRepo.insertTraveller(user.id)
+
+      return user
+    })
   } catch (error) {
     await authAdmin.deleteUser(subId).catch((cleanupError: unknown) => {
       console.error('[auth] orphaned auth user after failed signup', subId, cleanupError instanceof Error ? cleanupError.message : cleanupError)

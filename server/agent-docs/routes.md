@@ -4,18 +4,20 @@ Nuxt file-based server routes under `server/api/`. Filename determines HTTP meth
 
 ## Folder Structure
 
-Only `health.get.ts` exists. Planned:
-
 ```
 server/api/
 ├── trips/
-│   ├── index.post.ts                     # create trip, start the agent run, respond immediately
-│   ├── [tripId].get.ts                   # trip + days + items + messages
+│   ├── index.post.ts                     # create trip, enqueue the run, respond immediately
+│   ├── [tripId].get.ts                   # trip + days + items + gaps + messages + latest run
 │   └── [tripId]/
-│       ├── replan.post.ts                # new run over the edited trip
-│       ├── days/[dayId].patch.ts         # edit a day / add a note
-│       └── items/[itemId].delete.ts      # remove an item
-├── knowledge-graph.get.ts                # traveller, companions, preferences, constraints
+│       ├── replan.post.ts                # new run over the edited trip (409 while planning)
+│       ├── days/[dayId].patch.ts         # planned: edit a day / add a note
+│       └── items/[itemId].delete.ts      # planned: remove an item
+├── knowledge-graph/
+│   ├── index.get.ts                      # people + facts as nodes/edges
+│   ├── people/                           # add / remove companions
+│   └── facts/                            # create / edit (recompiles the rule) / delete
+├── auth/signup.post.ts, cities.get.ts, me.get.ts
 └── health.get.ts
 ```
 

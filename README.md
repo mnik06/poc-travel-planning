@@ -28,11 +28,13 @@ Open http://localhost:3000 and log in as `olena@local.test` / `password123` (see
 Studio: http://localhost:56323 · DB: `127.0.0.1:56322`. Ports are shifted to `563xx` (from the CLI's default `543xx`) so this stack can run alongside other local Supabase projects.
 
 - Generate migrations only with `pnpm db:migration:generate` — never `supabase migration new` (it would write into `drizzle-out/` behind Drizzle's journal).
-- WhatsApp (Twilio sandbox) and the agent's model provider need their own env vars once those services land; they are not in `.env.example` yet. A number only receives sandbox messages after it has joined the Twilio sandbox.
+- The agent needs `NUXT_ANTHROPIC_API_KEY` (see `.env.example`). WhatsApp (Twilio sandbox) env vars land with that service. A number only receives sandbox messages after it has joined the Twilio sandbox.
 
 ## Deploy
 
-Push to `stage` or `master` runs `.github/workflows/deploy.yml`: `vercel build`, then `pnpm db:migration:run` against `MIGRATION_DATABASE_URL`, then `vercel deploy --prebuilt`. Migrations run after a successful build and must stay backward-compatible.
+Fly.io, one always-on machine (`fly.toml`, `Dockerfile`): the pg-boss worker runs inside the web process; crashed runs are recovered through pg-boss heartbeats. Push to `stage` or `master` runs `.github/workflows/deploy.yml`: build the image on Fly, `pnpm db:migration:run` against `MIGRATION_DATABASE_URL`, then deploy that image. Migrations run after a successful build and must stay backward-compatible.
+
+One-time setup: `fly apps create <app>`, then `fly secrets set` for `NUXT_DATABASE_URL` (direct or session-mode Postgres — **not** the transaction pooler), `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_KEY`, `NUXT_SUPABASE_SECRET_KEY`, `NUXT_ANTHROPIC_API_KEY`, `NUXT_PUBLIC_APP_URL`. GitHub environments need secret `FLY_API_TOKEN` + `MIGRATION_DATABASE_URL` and variable `FLY_APP`.
 
 **Troubleshooting**
 - Local DB in a weird state → `pnpm db:reset`, or `supabase stop --no-backup && pnpm db:start` for a from-scratch run.

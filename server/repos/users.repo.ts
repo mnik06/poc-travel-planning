@@ -3,9 +3,20 @@ import { eq } from 'drizzle-orm'
 import { usersTable } from '~~/server/services/drizzle/schema'
 import type { IUsersRepo } from '~~/server/types/repos/IUsersRepo'
 import { UserSchema } from '~~/server/types/user/User'
+import { firstOrThrow } from '~~/server/utils/dbUtils'
 import type { TDrizzle } from '~~/server/utils/drizzle'
 
 export const usersRepo = (db: TDrizzle): IUsersRepo => ({
+  async findUserById (userId) {
+    const [row] = await db
+      .select()
+      .from(usersTable)
+      .where(eq(usersTable.id, userId))
+      .limit(1)
+
+    return row ? UserSchema.parse(row) : undefined
+  },
+
   async findUserBySub (subId) {
     const [row] = await db
       .select()
@@ -17,9 +28,8 @@ export const usersRepo = (db: TDrizzle): IUsersRepo => ({
   },
 
   async insertUser (input) {
-    const [row] = await db.insert(usersTable).values(input).returning()
-    if (!row) throw new Error('insertUser returned no row')
+    const rows = await db.insert(usersTable).values(input).returning()
 
-    return UserSchema.parse(row)
+    return UserSchema.parse(firstOrThrow(rows, 'insertUser'))
   }
 })

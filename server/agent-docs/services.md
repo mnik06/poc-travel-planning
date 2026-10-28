@@ -4,7 +4,7 @@ Services wrap external providers (Twilio, Deep Agents + the model provider, Supa
 
 ## Folder Structure
 
-Only `drizzle/` exists. Planned:
+Twilio is planned; the rest exists:
 
 ```
 server/services/
@@ -12,8 +12,10 @@ server/services/
 │   └── schema.ts                # DB schema (Drizzle table definitions)
 ├── twilio/
 │   └── twilio.service.ts        # sendWhatsAppMessage
+├── queue/
+│   └── queue.service.ts         # pg-boss: plan-trip queue + dead-letter queue, boot-recovery helpers
 └── agent/
-    └── agent.service.ts         # runPlanningAgent (deepagents createDeepAgent)
+    └── agent.service.ts         # runAgent (Deep Agent) + compileRule (structured output on the fast model)
 ```
 
 ## Pattern
@@ -45,7 +47,7 @@ export function useAgentService () {
 }
 ```
 
-`server/services/agent/agent.service.ts` exists: `runAgent({ threadId, message, systemPrompt, tools })` builds a Deep Agent on `ChatAnthropic` (`anthropicApiKey`, `agentModel` runtime config) with a `PostgresSaver` checkpointer keyed by `thread_id`. The checkpointer owns its tables in the `langgraph` schema and creates them itself via `setup()` on first use — they are not Drizzle-managed and get no migrations. Twilio config keys above are illustrative. Look up the `deepagents` and Twilio APIs via Context7 before changing either service.
+`server/services/agent/agent.service.ts`: `runAgent` builds a Deep Agent on `ChatAnthropic` (`agentModel`) with a `PostgresSaver` checkpointer keyed by `thread_id`, takes an abort signal, can resume a thread from its checkpoint, and registers a harness profile that removes the built-in filesystem and `task` (sub-agent) tools — the agent sees only the tools the controller passes. `compileRule` is one structured-output call on `ruleModel`. The checkpointer owns its tables in the `langgraph` schema and creates them itself via `setup()` on first use — they are not Drizzle-managed and get no migrations. Twilio config keys above are illustrative. Look up the `deepagents` and Twilio APIs via Context7 before changing either service.
 
 ## Rules
 

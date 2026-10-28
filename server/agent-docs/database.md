@@ -1,6 +1,6 @@
 # Database
 
-PostgreSQL (local Supabase CLI stack; the hosted DB in deploys) with Drizzle ORM. Schema defined in `server/services/drizzle/schema.ts` — empty today. Connection via the `node-postgres` (`pg`) driver.
+PostgreSQL (local Supabase CLI stack; the hosted DB in deploys) with Drizzle ORM. Schema defined in `server/services/drizzle/schema.ts`. Connection via the `node-postgres` (`pg`) driver.
 
 ## `useDrizzle()`
 
@@ -49,4 +49,4 @@ Use Drizzle index builders (e.g., `.unique()`, `.index()`) rather than raw `sql`
 
 ## Connection Pooling
 
-`pg` runs one query per connection and sends unnamed statements, so it is safe behind the Supabase transaction pooler (port 6543) — point `NUXT_DATABASE_URL` there for serverless deploys. Locally it is the direct connection (`127.0.0.1:54322`). The pool's `error` listener in `server/utils/drizzle.ts` must stay: without it an idle client dropped by the pooler crashes the instance.
+`NUXT_DATABASE_URL` must be a direct or **session-mode** connection, never the transaction pooler (port 6543): pg-boss (LISTEN/NOTIFY, advisory locks) and the LangGraph checkpointer need sessions the transaction pooler doesn't keep. Three pools share it — Drizzle, pg-boss, the checkpointer. Locally it is the direct connection (`127.0.0.1:56322`). pg-boss owns schema `pgboss` and the checkpointer `langgraph`; both create themselves on server start and are not Drizzle-managed (`schemaFilter: ['public']`). The pool's `error` listener in `server/utils/drizzle.ts` must stay: without it an idle client dropped by the pooler crashes the instance.

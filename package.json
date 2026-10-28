@@ -49,6 +49,7 @@
     "drizzle-orm": "^0.45.2",
     "langchain": "^1.5.20",
     "pg": "^8.23.1",
+    "pg-boss": "^12.38.0",
     "pinia": "^3.0.4",
     "tailwindcss": "^4.3.3",
     "zod": "^4.4.3"

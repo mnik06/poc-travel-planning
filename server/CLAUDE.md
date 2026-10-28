@@ -1,13 +1,14 @@
 ## Project Overview
 
-**Trip Planner backend** — Nuxt server (Nitro / H3) exposing a typed REST API at `/api/*`. Owns all business logic, transactional database writes, the background planning-agent run, and the outbound WhatsApp notification. Today only `GET /api/health` exists; the domain below is **planned**.
+**Trip Planner backend** — Nuxt server (Nitro / H3) exposing a typed REST API at `/api/*`. Owns all business logic, transactional database writes, the background planning-agent run, and the outbound WhatsApp notification (planned).
 
 ## Tech Stack
 
 - **Nuxt 4 server (Nitro/H3)** — file-based routes under `server/api/`
 - **Drizzle ORM** for type-safe PostgreSQL queries (`node-postgres` / `pg` driver; local Supabase CLI Postgres)
 - **Zod v4** for request/response validation at the API boundary
-- **LangGraph Deep Agents** (`deepagents`, JS) for the planning agent, behind `server/services/agent/` — planned
+- **LangGraph Deep Agents** (`deepagents`, JS) for the planning agent, behind `server/services/agent/`
+- **pg-boss** durable job queue (schema `pgboss`), behind `server/services/queue/`; the worker starts with the server (`server/plugins/planning-worker.ts`)
 - **Twilio** (WhatsApp sandbox) for the "plan is ready / failed" message, behind `server/services/twilio/` — planned
 - **pnpm** as the package manager
 
@@ -30,15 +31,16 @@ controller → (repo | service | useDrizzle().transaction)
 - **Repo** (`server/repos/<entity>.repo.ts`) — Drizzle queries, one method = one query. Aggregated via `repos/index.ts`
 - **Service** (`server/services/<provider>/`) — thin wrappers around 3rd parties (`twilio` for WhatsApp, `agent` for Deep Agents + the model provider). Provider-agnostic params, no business logic inside, no DB access
 
-### Planned Domain
+### Domain
 
 - **Trip** — `trips` (origin, destination, start, end, status `planning | ready | failed`, WhatsApp number + opt-in), ordered `days`, `items` (kind `stay | place | transport`, name, time, transport from/to/arrival, why chosen, source of fact, status `planned`, note), conversation `messages`
 - **Knowledge graph** — separate tables, not columns on the trip: people (traveller + companions; traveller has a home city (`users.home_city`) that seeds a new trip's origin), preferences and hard constraints (subject = person or party, domain `stay | food | transport`, value)
-- **Fixture catalogue** — a small set of stays and places the agent searches through tools. Never live provider APIs
+- **Fixture catalogue** — `catalogue_entries` (stays, places, transport; keyed by GeoNames city id) the agent searches through tools. Never live provider APIs
+- **Rules** — each fact's free text is compiled once on save into a rule over `RULE_FIELDS` (`shared/constants/ruleFields.ts`); `server/utils/rules/evaluateRule.ts` is the only evaluator
 
-### Agent Run (planned)
+### Agent Run
 
-- `POST /api/trips` persists the trip + the acknowledgement message ("I'll plan and come back — I won't book or charge anything") and responds immediately. The run is started from the controller and **not awaited by the response** — it must finish even if the page is closed. How it outlives the request on Vercel (`event.waitUntil`, a queue, a cron sweep) is an open decision for the plan that builds it
+- `POST /api/trips` persists the trip + the acknowledgement message ("I'll plan and come back — I won't book or charge anything") and responds immediately. After commit the controller sends a pg-boss job; the worker in the same long-running process picks it up, so the run finishes even if the page is closed. Lifecycle, invariants and crash recovery: `server/controllers/shared/planning/README.md`
 - The controller hands the agent service its **tools** (read knowledge graph, search catalogue, write plan) as functions backed by repos. The agent service never imports repos or Drizzle
 - Every place, time and price written into the plan comes from a tool result or the trip; each item records its source of fact. Missing data is stated, never invented. Hard constraints filter, preferences rank, preferences are never made up
 - The run ends by setting `ready` or `failed` — a thrown error, timeout or ungrounded output ends as `failed` with a reason, never stuck in `planning`. Only one run per trip at a time
@@ -59,13 +61,13 @@ controller → (repo | service | useDrizzle().transaction)
 
 ### Access
 
-- Auth: every `/api/*` route except `server/constants/publicRoutes.ts` needs a session; handlers read `event.context.user!`. Each trip belongs to a user — controllers scope every trip read/write by `userId` and 404 on someone else's trip. Signup is server-side (`POST /api/auth/signup`): create the auth user, insert `users`, delete the auth user if the insert fails
+- Auth: every `/api/*` route except `server/constants/publicRoutes.ts` needs a session; handlers read `event.context.user!`. Each trip belongs to a user — controllers scope every trip read/write by `userId` and 404 on someone else's trip. Signup is server-side (`POST /api/auth/signup`): create the auth user, then insert `users` + the traveller's `people` row in one tx, delete the auth user if that fails
 - Every trip-scoped endpoint loads by `tripId` and returns 404 when it doesn't exist. Child ids (day, item) are always checked to belong to that trip
 
 ### Database
 
 - `useDrizzle()` from `server/utils/drizzle.ts` returns a singleton driver over a `pg` `Pool`. Auto-imported. Connection string from `useRuntimeConfig().databaseUrl` (`NUXT_DATABASE_URL`)
-- Schema in `server/services/drizzle/schema.ts` (empty today). `casing: 'snake_case'` — no explicit column names
+- Schema in `server/services/drizzle/schema.ts`. `casing: 'snake_case'` — no explicit column names
 - Migrations in `drizzle-out/`. Generated via `pnpm db:migration:generate` — never hand-written. Fixture data in `supabase/seed/local.sql`
 
 ### Error Handling

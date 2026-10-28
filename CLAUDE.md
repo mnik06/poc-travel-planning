@@ -2,7 +2,7 @@
 
 **Trip Planner** is a PoC (client test task) for an agent that plans trips in the background. A traveller describes a trip (starting point — defaults to their home city from the profile — destination, dates, who's going, WhatsApp number + opt-in), gets an immediate "I'll plan and come back — I won't book or charge anything" reply, can close the page, and receives a WhatsApp message (Twilio sandbox) with a link once the plan is ready or has failed. Nuxt 4 monorepo: SPA frontend (`app/`) on top of a Nuxt server (`server/`) that owns all business logic, talks to PostgreSQL via Drizzle ORM, runs the agent, and exposes a typed REST API consumed by the FE.
 
-**Status:** boilerplate only. The domain (trip model, knowledge graph, agent, WhatsApp) is **planned** — the docs describe the conventions and the intended architecture. Don't assume a file exists because a doc names it as planned; check the tree.
+**Status:** the planning core is built API-only (knowledge graph, catalogue, trips, background agent run on a pg-boss queue — `plans/planning-core.md`). Screens beyond auth and WhatsApp are **planned**. Don't assume a file exists because a doc names it as planned; check the tree.
 
 ## Tech Stack
 
@@ -12,9 +12,9 @@
 - **Zod v4** for request/response validation across the FE↔BE boundary
 - **Nuxt UI v4** + **Tailwind CSS v4** (`app/assets/styles/main.css`, theme in `app/app.config.ts`), local SVG icons via `<Icon>` (`app/features/platform/icons/`)
 - **Pinia**, **VueUse**, **dayjs**
-- **LangGraph Deep Agents** (`deepagents`, JS) for the planning agent — planned
+- **LangGraph Deep Agents** (`deepagents`, JS) for the planning agent; **pg-boss** job queue in our Postgres for background runs
 - **Twilio** (WhatsApp sandbox) for outbound notifications — planned
-- **Vercel** for hosting, deployed by `.github/workflows/deploy.yml`
+- **Fly.io** (one always-on machine, Nitro `node-server` preset) for hosting, deployed by `.github/workflows/deploy.yml`
 - **pnpm** as the package manager
 
 Supabase Auth with email + password (no email confirmation in the PoC); our own `users` table holds the profile (full name, home city — a GeoNames place picked via `GET /api/cities`, backed by the Open-Meteo geocoding API), linked to `auth.users` by `sub_id`. No Supabase Realtime/Storage. Nothing is ever booked or paid.
@@ -36,7 +36,8 @@ dts/                        # Global TS declarations (auto-loaded)
 ```
 Browser (app/) ──HTTP──▶ Nitro (server/api/) ──▶ Controllers ──▶ Repos ──▶ Drizzle ──▶ Postgres
                                                      │
-                                                     ├──▶ services/agent   (Deep Agents run, background)   — planned
+                                                     ├──▶ services/queue   (pg-boss: plan-trip jobs)
+                                                     ├──▶ services/agent   (Deep Agents run, rule compile)
                                                      └──▶ services/twilio  (WhatsApp message with link)    — planned
 ```
 

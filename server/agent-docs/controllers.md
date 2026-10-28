@@ -6,20 +6,12 @@ References: `server/repos/index.ts` for available repos
 
 ## Folder Structure
 
-Planned — none of these exist yet:
-
 ```
 server/controllers/
-├── trips/
-│   ├── createTrip.ts           # persist trip + acknowledgement, start the run, return immediately
-│   ├── getTrip.ts
-│   ├── updateTripDay.ts
-│   ├── deleteTripItem.ts
-│   └── replanTrip.ts
-├── knowledge-graph/
-│   └── getKnowledgeGraph.ts
+├── trips/                      # createTrip, getTrip, replanTrip (plan editing endpoints: planned)
+├── knowledge-graph/            # people + facts; compileFactRule turns a fact's text into a rule
 └── shared/
-    └── planning/               # the agent run: build tools, run agent, write plan, notify
+    └── planning/               # the agent run: queue job, tools, plan validation, finish/fail — see its README.md
 ```
 
 ## Hard Rules
@@ -51,7 +43,7 @@ Pattern: API call BEFORE tx (if its result is needed for DB writes) or AFTER tx 
 
 ### Background runs
 
-- The run must not depend on the HTTP response or the open page. The route returns as soon as step 1 commits; the run continues on the server. How it is kept alive on Vercel is decided in the plan that builds it — don't improvise one
+- The run must not depend on the HTTP response or the open page. The route returns as soon as step 1 commits and the job is sent (`enqueuePlanRun`); the pg-boss worker runs it
 - Every exit path of a run sets a terminal status. Wrap the run so a thrown error or timeout writes `failed` — a trip stuck in `planning` is a bug
 - One run per trip: starting a run on a trip already `planning` is rejected (409) or deduped, never run twice in parallel
 
