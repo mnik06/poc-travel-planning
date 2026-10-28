@@ -1,0 +1,80 @@
+# Routes
+
+Nuxt file-based server routes under `server/api/`. Filename determines HTTP method and path (`health.get.ts` → `GET /api/health`). Dynamic params via brackets (`[tripId].get.ts`).
+
+## Folder Structure
+
+Only `health.get.ts` exists. Planned:
+
+```
+server/api/
+├── trips/
+│   ├── index.post.ts                     # create trip, start the agent run, respond immediately
+│   ├── [tripId].get.ts                   # trip + days + items + messages
+│   └── [tripId]/
+│       ├── replan.post.ts                # new run over the edited trip
+│       ├── days/[dayId].patch.ts         # edit a day / add a note
+│       └── items/[itemId].delete.ts      # remove an item
+├── knowledge-graph.get.ts                # traveller, companions, preferences, constraints
+└── health.get.ts
+```
+
+References: `shared/schemas/<domain>/` for request/response schemas
+
+## Hard Rules
+
+### Handlers parse + delegate only
+
+Route handlers must never use `useDrizzle()` or interact with the database directly. They only:
+
+1. Parse and validate request input
+2. Delegate to a controller
+3. Validate and return response
+
+No business logic in handlers. No repo imports. No agent or Twilio calls. (`health.get.ts` is the one deliberate exception — a raw `SELECT 1` connectivity probe.)
+
+### Validate request input
+
+Use H3 utilities with Zod parse:
+
+```ts
+import { readValidatedBody } from 'h3'
+import { CreateTripReqSchema } from '~~/shared/schemas/trips/CreateTripReqSchema'
+import { CreateTripResSchema } from '~~/shared/schemas/trips/CreateTripResSchema'
+
+export default defineEventHandler(async (event) => {
+  const body = await readValidatedBody(event, b => CreateTripReqSchema.parse(b))
+  const result = await createTrip(body)
+  return CreateTripResSchema.parse(result)
+})
+```
+
+Route params go through `getValidatedRouterParams` with a schema that requires UUIDs (`z.uuid()`) — a malformed id is a 400, not a DB error.
+
+### Validate response output
+
+Every endpoint must validate its response with a Zod schema before returning:
+
+```ts
+return ResSchema.parse(data)
+```
+
+Even if a controller parses internally — the route handler is the API boundary where validation must happen. If both parse, remove from the controller, never from the handler.
+
+Response schemas live in `shared/schemas/<domain>/`. List fields explicitly — never `.omit()` / `.pick()` on a base schema for responses. Never return the WhatsApp number back in full where it isn't needed.
+
+### Respond before the agent finishes
+
+An endpoint that starts an agent run (`POST /api/trips`, `replan`) returns as soon as the trip and the acknowledgement message are persisted. It never awaits the run.
+
+### No auth
+
+There is no auth middleware and no `event.context.user`. Don't add `requireAuth`-style helpers. Trip-scoped handlers pass `tripId` (and child ids) to the controller, which 404s on anything missing or not belonging to the trip.
+
+### Imports
+
+Use `~~/` alias for cross-layer imports (`~~/server/controllers/...`, `~~/shared/schemas/...`). Relative imports only for one-level-up files.
+
+### Error throwing
+
+Use `createError({ statusCode, statusMessage, data })` from H3, or `createUserError` for text the traveller should read. Don't `throw new Error(...)` — Nitro can't format it into a clean JSON response.

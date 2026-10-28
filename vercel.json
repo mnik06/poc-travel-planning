@@ -1,0 +1,6 @@
+{
+  "framework": "nuxtjs",
+  "git": {
+    "deploymentEnabled": false
+  }
+}

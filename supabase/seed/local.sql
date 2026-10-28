@@ -1,0 +1,2 @@
+-- Runs after migrations on `supabase start` / `supabase db reset`.
+-- Fixture traveller profile, party and knowledge-graph preferences go here once the schema exists.
