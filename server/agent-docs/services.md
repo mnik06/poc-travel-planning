@@ -45,7 +45,7 @@ export function useAgentService () {
 }
 ```
 
-Runtime config keys above are illustrative — none are in `nuxt.config.ts` / `.env.example` yet. Look up the `deepagents` and Twilio APIs via Context7 before writing either service.
+`server/services/agent/agent.service.ts` exists: `runAgent({ threadId, message, systemPrompt, tools })` builds a Deep Agent on `ChatAnthropic` (`anthropicApiKey`, `agentModel` runtime config) with a `PostgresSaver` checkpointer keyed by `thread_id`. The checkpointer owns its tables in the `langgraph` schema and creates them itself via `setup()` on first use — they are not Drizzle-managed and get no migrations. Twilio config keys above are illustrative. Look up the `deepagents` and Twilio APIs via Context7 before changing either service.
 
 ## Rules
 

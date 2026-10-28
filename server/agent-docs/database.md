@@ -31,7 +31,7 @@ Reads `NUXT_DATABASE_URL` via `useRuntimeConfig()`. One `pg` `Pool` is reused ac
 
 ## Seed
 
-Fixture data — the demo traveller, companions, knowledge-graph preferences and constraints, and the stay/place catalogue — lives in `supabase/seed/local.sql`, applied after migrations on `supabase start` / `pnpm db:reset`. Keep it in step with the schema in the same change.
+Fixture data — the demo traveller, companions, knowledge-graph preferences and constraints, and the stay/place/transport catalogue — lives in `supabase/seed/local.sql`, applied after migrations on `supabase start` / `pnpm db:reset`. Keep it in step with the schema in the same change.
 
 ## Prefer Drizzle DSL
 

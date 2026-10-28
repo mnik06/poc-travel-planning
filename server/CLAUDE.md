@@ -32,8 +32,8 @@ controller → (repo | service | useDrizzle().transaction)
 
 ### Planned Domain
 
-- **Trip** — `trips` (destination, start, end, status `planning | ready | failed`, WhatsApp number + opt-in), ordered `days`, `items` (kind `stay | place`, name, time, why chosen, source of fact, status `planned`, note), conversation `messages`
-- **Knowledge graph** — separate tables, not columns on the trip: people (traveller + companions), preferences and hard constraints (subject = person or party, domain `stay | food | transport`, value)
+- **Trip** — `trips` (origin, destination, start, end, status `planning | ready | failed`, WhatsApp number + opt-in), ordered `days`, `items` (kind `stay | place | transport`, name, time, transport from/to/arrival, why chosen, source of fact, status `planned`, note), conversation `messages`
+- **Knowledge graph** — separate tables, not columns on the trip: people (traveller + companions; traveller has a home address that seeds a new trip's origin), preferences and hard constraints (subject = person or party, domain `stay | food | transport`, value)
 - **Fixture catalogue** — a small set of stays and places the agent searches through tools. Never live provider APIs
 
 ### Agent Run (planned)

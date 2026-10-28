@@ -17,7 +17,7 @@ All examples are planned — `shared/schemas/` and `server/types/` are empty tod
 
 - `*ReqSchema` — data sent FE → BE (request bodies, query params, route params). Examples: `CreateTripReqSchema`, `UpdateTripDayReqSchema`, `TripParamsReqSchema`
 - `*ResSchema` — data sent BE → FE. Examples: `TripResSchema`, `KnowledgeGraphResSchema`
-- Enums: no suffix, `E` prefix. Filename = enum name without prefix. `TripStatus.ts` → `ETripStatus` (`planning | ready | failed`). `ItemKind.ts` → `EItemKind` (`stay | place`). `PreferenceDomain.ts` → `EPreferenceDomain` (`stay | food | transport`)
+- Enums: no suffix, `E` prefix. Filename = enum name without prefix. `TripStatus.ts` → `ETripStatus` (`planning | ready | failed`). `ItemKind.ts` → `EItemKind` (`stay | place | transport`). `PreferenceDomain.ts` → `EPreferenceDomain` (`stay | food | transport`)
 - Type aliases: `T` prefix + entity name (`TTrip`, `TCreateTripReq`, `TTripRes`)
 - Interfaces: `I` prefix (`ITripsRepo`, `IRunPlanningAgentArgs`)
 

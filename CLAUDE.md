@@ -1,6 +1,6 @@
 ## Project Overview
 
-**Trip Planner** is a PoC (client test task) for an agent that plans trips in the background. A traveller describes a trip (destination, dates, who's going, WhatsApp number + opt-in), gets an immediate "I'll plan and come back — I won't book or charge anything" reply, can close the page, and receives a WhatsApp message (Twilio sandbox) with a link once the plan is ready or has failed. Nuxt 4 monorepo: SPA frontend (`app/`) on top of a Nuxt server (`server/`) that owns all business logic, talks to PostgreSQL via Drizzle ORM, runs the agent, and exposes a typed REST API consumed by the FE.
+**Trip Planner** is a PoC (client test task) for an agent that plans trips in the background. A traveller describes a trip (starting point — defaults to their home address from the profile — destination, dates, who's going, WhatsApp number + opt-in), gets an immediate "I'll plan and come back — I won't book or charge anything" reply, can close the page, and receives a WhatsApp message (Twilio sandbox) with a link once the plan is ready or has failed. Nuxt 4 monorepo: SPA frontend (`app/`) on top of a Nuxt server (`server/`) that owns all business logic, talks to PostgreSQL via Drizzle ORM, runs the agent, and exposes a typed REST API consumed by the FE.
 
 **Status:** boilerplate only. The domain (trip model, knowledge graph, agent, WhatsApp) is **planned** — the docs describe the conventions and the intended architecture. Don't assume a file exists because a doc names it as planned; check the tree.
 
@@ -10,14 +10,14 @@
 - **Nitro / H3** for `server/api/*` routes
 - **Drizzle ORM** + `node-postgres` (`pg`) for type-safe PostgreSQL access (local Supabase CLI stack — database only)
 - **Zod v4** for request/response validation across the FE↔BE boundary
-- **Nuxt UI v4** + **Tailwind CSS v4** (`app/assets/styles/main.css`, theme in `app/app.config.ts`), Lucide icons via `@iconify-json/lucide`
+- **Nuxt UI v4** + **Tailwind CSS v4** (`app/assets/styles/main.css`, theme in `app/app.config.ts`), local SVG icons via `<Icon>` (`app/features/platform/icons/`)
 - **Pinia**, **VueUse**, **dayjs**
 - **LangGraph Deep Agents** (`deepagents`, JS) for the planning agent — planned
 - **Twilio** (WhatsApp sandbox) for outbound notifications — planned
 - **Vercel** for hosting, deployed by `.github/workflows/deploy.yml`
 - **pnpm** as the package manager
 
-No auth, no login, no Supabase Auth/Realtime/Storage. Nothing is ever booked or paid.
+Simple login/signup is planned (placeholder pages only; mechanism not decided) — until it lands there is no session. No Supabase Realtime/Storage. Nothing is ever booked or paid.
 
 ## Repository Layout
 
@@ -42,8 +42,8 @@ Browser (app/) ──HTTP──▶ Nitro (server/api/) ──▶ Controllers ─
 
 Single source of truth per concern:
 - **Data writes and reads** — through `server/api/*` via Drizzle. The FE never talks to the database or Supabase directly
-- **Trip** — destination, dates, status (`planning | ready | failed`), ordered days, items (`stay | place`, name, time, why chosen, source of fact, status `planned`), conversation messages. The plan the agent writes and the edits the traveller makes both live on the trip
-- **Knowledge graph** — separate from the trip: traveller + companions, preferences and hard constraints, each with a subject (person or party), domain (`stay | food | transport`) and value
+- **Trip** — origin (required; defaults to the traveller's home address), destination, dates, status (`planning | ready | failed`), ordered days, items (`stay | place | transport`, name, time, why chosen, source of fact, status `planned`; transport items also carry from/to and arrival time), conversation messages. The plan the agent writes and the edits the traveller makes both live on the trip
+- **Knowledge graph** — separate from the trip: traveller (incl. home address) + companions, preferences and hard constraints, each with a subject (person or party), domain (`stay | food | transport`) and value
 - **Agent run** — started by the server, not tied to the HTTP request or the open page. Reads the knowledge graph and the trip as currently edited, searches the fixture catalogue through tools, writes the plan into the trip, sets the terminal status, then triggers the WhatsApp message
 
 ## Domain Rules
@@ -54,6 +54,7 @@ These are product invariants — any code path that touches the agent or the pla
 - **Grounded output only.** Every place, time and price in a plan comes from a tool result or from the trip. If the catalogue has nothing that fits, the plan says so — it never fills the gap with an invented item
 - **Hard constraints remove, preferences rank.** A hard constraint filters options out; a preference only orders the remaining ones
 - **Never invent preferences.** The agent uses only what the knowledge graph contains; with none, "why chosen" says so
+- **Transport is planned like everything else.** Flights, trains and buses come from the catalogue, start at the trip's origin, and are filtered by transport hard constraints (e.g. no red-eye) and ranked by transport preferences (e.g. direct flights)
 - **Edits are input.** The next agent run reads the trip as edited (removed items, edited days, notes), not the original plan
 
 ## Comments

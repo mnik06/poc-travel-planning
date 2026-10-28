@@ -45,6 +45,10 @@ Soft limit: ~200 lines per `.vue` file. Decompose into child components in co-lo
 - Pass props in camelCase to custom components: `:tripId="id"`, not `:trip-id="id"`
 - Kebab-case acceptable only on native HTML attributes
 
+## UI Kit
+
+Trip-specific building blocks (plan trail, item card, status badge, profile facts, chat bubble) already exist in `app/components/` — see `/ui-kit` and the UI Kit section of `app/CLAUDE.md`. Compose them instead of restyling Nuxt UI primitives per screen. A new globally reused piece gets a demo in `app/pages/ui-kit/components/`.
+
 ## Nuxt UI
 
 Use Nuxt UI components and composables before rolling your own:
@@ -53,7 +57,7 @@ Use Nuxt UI components and composables before rolling your own:
 - Feedback: `useToast()` for notifications; confirmations via a `*Modal.vue` (see [Modals](./modals.md))
 - Tables: `<UTable>`
 - Overlays: `<UModal>`, `<USlideover>`, `<UPopover>`, `<UTooltip>`
-- Icons: `<UIcon name="i-lucide-map-pin" />`, or the `icon` prop on components that take one (`<UButton icon="i-lucide-trash-2">`). Lucide only — `@iconify-json/lucide` is the installed set
+- Icons: `<Icon name="trash-2" />` — never `<UIcon>`. For a Nuxt UI `icon` prop pass the local collection name: `<UButton icon="icon:trash-2">`. See [Icons](./icons.md)
 
 For overlays tied to a flow, use the project's modals system (see [Modals](./modals.md)) rather than a local `<UModal>` with its own open state.
 

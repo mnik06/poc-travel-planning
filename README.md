@@ -15,7 +15,7 @@ pnpm db:start               # start the stack and apply migrations + seed
 pnpm dev
 ```
 
-Open http://localhost:3000. There is no login.
+Open http://localhost:3000. Login and signup pages are placeholders for now.
 
 | Command | What it does |
 |---|---|

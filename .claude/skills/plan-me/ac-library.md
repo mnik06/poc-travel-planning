@@ -27,7 +27,7 @@ Applies to every screen, slideover, modal or step this feature adds.
       either shown to the user or rethrown so it reaches the console/server log.
 - [ ] Every interactive control is reachable by keyboard, and focus is visible on it.
 - [ ] Copy is English and uses the product's terms — the same words the rest of the app uses for the
-      same thing (trip, day, stay, place, planned). Nothing reads as booked, reserved, confirmed or
+      same thing (trip, day, stay, place, transport, planned). Nothing reads as booked, reserved, confirmed or
       paid.
 - [ ] The surface works at phone width (375px) with no horizontal page scroll — the traveller opens
       it from a WhatsApp link.

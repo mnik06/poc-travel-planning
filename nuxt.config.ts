@@ -1,4 +1,5 @@
 import {
+  IconNamesGenerator,
   ModalsGenerator,
   autoImportConfig,
   pagesConfig,
@@ -24,7 +25,11 @@ export default defineNuxtConfig({
     head: {
       title: 'Trip Planner',
       meta: [
-        { name: 'viewport', content: 'width=device-width, initial-scale=1' }
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'theme-color', content: '#1E5B3E' }
+      ],
+      link: [
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }
       ]
     }
   },
@@ -37,8 +42,17 @@ export default defineNuxtConfig({
     preference: 'light'
   },
 
+  ui: {
+    theme: {
+      // `rule` = hard constraints from the knowledge graph (they remove options); kept apart from `warning` on purpose
+      colors: ['primary', 'secondary', 'success', 'info', 'warning', 'error', 'rule']
+    }
+  },
+
   runtimeConfig: {
     databaseUrl: '',
+    anthropicApiKey: '',
+    agentModel: 'claude-sonnet-5-5',
     public: {
       appUrl: 'http://localhost:3000'
     }
@@ -51,7 +65,8 @@ export default defineNuxtConfig({
 
   vite: {
     plugins: [
-      ModalsGenerator()
+      ModalsGenerator(),
+      IconNamesGenerator()
     ],
     resolve: {
       dedupe: ['vue-router']
@@ -63,5 +78,12 @@ export default defineNuxtConfig({
     }
   },
 
-  typescript: typeScriptConfig
+  typescript: typeScriptConfig,
+
+  // `Icon` is our typed wrapper (app/features/platform/icons); Nuxt UI's UIcon imports NuxtIcon directly, so renaming is safe
+  icon: {
+    componentName: 'NuxtIcon',
+    mode: 'svg',
+    customCollections: [{ prefix: 'icon', dir: './app/features/platform/icons/assets' }]
+  }
 })
