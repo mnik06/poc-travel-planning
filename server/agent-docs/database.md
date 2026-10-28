@@ -31,7 +31,7 @@ Reads `NUXT_DATABASE_URL` via `useRuntimeConfig()`. One `pg` `Pool` is reused ac
 
 ## Seed
 
-Fixture data — the demo traveller, companions, knowledge-graph preferences and constraints, and the stay/place/transport catalogue — lives in `supabase/seed/local.sql`; demo trips (plans written the way `finishRun` writes them, in every trip state) in `supabase/seed/trips.sql`. Both apply after migrations on `supabase start` / `pnpm db:reset`. Keep them in step with the schema in the same change — a jsonb shape change (cited facts, exclusions) must be mirrored in `trips.sql`. Never seed a `queued`/`running` run: boot recovery re-sends its job and starts a real agent run.
+The only seed is the stay/place/transport catalogue, `supabase/seed/catalogue.sql`, applied after migrations on `supabase start` / `pnpm db:reset`. It is generated — deterministically, from a fixed PRNG seed — by `supabase/seed/catalogue/generate-catalogue.ts` from the city data in `cities.ts` (real GeoNames ids, the ones the city picker returns); run `pnpm db:catalogue:generate` and commit both. Attribute shapes must match `server/types/catalogue/` and stay within `RULE_FIELDS`, or compiled rules can't evaluate them. No users or trips are seeded; never seed a `queued`/`running` run (boot recovery would re-send its job and start a real agent run).
 
 ## Prefer Drizzle DSL
 

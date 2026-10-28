@@ -14,6 +14,9 @@ export const addMinutes = (hhmm: string, minutes: number) => {
   return end.isSame(start, 'day') ? end.format('HH:mm') : '23:59'
 }
 
+// Same-day span between two HH:mm clock times
+export const minutesBetween = (from: string, to: string) => dayjs(`${CLOCK_DAY}T${to}`).diff(`${CLOCK_DAY}T${from}`, 'minute')
+
 // Closing after midnight (e.g. 18:00–01:00) wraps
 export const isWithinHours = (time: string, opensAt: string, closesAt: string) => opensAt <= closesAt
   ? time >= opensAt && time < closesAt

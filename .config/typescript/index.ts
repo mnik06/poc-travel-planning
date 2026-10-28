@@ -11,7 +11,8 @@ export const typeScriptConfig: NuxtConfig['typescript'] = {
   nodeTsConfig: {
     include: [
       '../*.config.*',
-      '../.config/**/*'
+      '../.config/**/*',
+      '../supabase/seed/**/*.ts'
     ]
   }
 }

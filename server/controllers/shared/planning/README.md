@@ -27,8 +27,9 @@ worker (startPlanningWorker, in the web process) ◀─────────�
 - **The agent can't author facts.** Tools return catalogue rows with hard-constraint violators already removed;
   `save_plan` takes refs only and `validatePlan` re-checks every rule. `finishRun` copies name, price and times from the
   catalogue row. Messages are templated (`runMessages.ts`), so no agent text reaches the conversation.
-- **Exclusions are disclosed in full.** At start every candidate entry (destination, both legs, one-hop excursion
-  cities) is run through the hard rules and the removals are stored, not only those the agent happened to search.
+- **Exclusions are disclosed in full.** At start every candidate entry is run through the hard rules and the removals
+  are stored, not only those the agent happened to search. Candidates: the destination, both legs, and day-trip towns
+  (train/bus legs of 2 h at most from the destination, never flights, or every city it flies to would count).
 - **Run records outlive the profile.** Exclusions and cited facts carry the fact's kind, domain and subject name
   (`toExclusions`, `toCitedFact`), so the plan's aside still reads right after a fact or companion is deleted.
 - **A traveller's note is never lost.** `finishRun` carries each live item's note to the first new item for the same

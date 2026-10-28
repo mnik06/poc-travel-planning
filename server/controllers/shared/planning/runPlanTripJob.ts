@@ -3,15 +3,18 @@ import { exclusionKey, findViolatedFacts, splitRunFacts, toExclusions } from './
 import { failRun } from './failRun'
 import { finishRun } from './finishRun'
 import { buildPlanningMessage, PLANNING_SYSTEM_PROMPT } from './planningPrompt'
-import { listTripDates, planningClock } from './planTime'
+import { listTripDates, minutesBetween, planningClock } from './planTime'
+import type { TTransportEntry } from './validatePlan/planContext'
 import { RUN_FAILURE } from './runMessages'
 
 import { repos } from '~~/server/repos'
 import { useAgentService } from '~~/server/services/agent/agent.service'
 import type { IPlanTripJob } from '~~/server/services/queue/queue.service'
+import type { TCatalogueEntry } from '~~/server/types/catalogue/CatalogueEntry'
 import type { TRunExclusion } from '~~/shared/schemas/trips/RunExclusionSchema'
 import type { TTrip } from '~~/server/types/trips/Trip'
 import type { TTripRun } from '~~/server/types/trips/TripRun'
+import { ETransportMode } from '~~/shared/schemas/catalogue/TransportMode'
 import { EItemKind } from '~~/shared/schemas/trips/ItemKind'
 import { ERunStatus } from '~~/shared/schemas/trips/RunStatus'
 
@@ -21,19 +24,33 @@ class RunStop extends Error {
   }
 }
 
-// Destination entries, both trip legs, and every city one hop from the destination (excursions + their way back)
+// A day trip: a train or bus from the destination of two hours at most. Flights don't count, or every city the
+// destination flies to would become a candidate (and its rule exclusions would flood the plan)
+const MAX_EXCURSION_LEG_MIN = 120
+
+const isDayTripLeg = (entry: TCatalogueEntry, trip: TTrip): entry is TTransportEntry => entry.kind === EItemKind.TRANSPORT &&
+  entry.cityId === trip.destination.id &&
+  entry.attributes.toCityId !== trip.origin.id &&
+  entry.attributes.mode !== ETransportMode.FLIGHT &&
+  !entry.attributes.arrivesNextDay &&
+  minutesBetween(entry.attributes.departs, entry.attributes.arrives) <= MAX_EXCURSION_LEG_MIN
+
+// Destination entries, both trip legs, and day-trip towns from the destination (their places, stays and the way back)
 const loadCandidates = async (trip: TTrip) => {
   const near = await repos.catalogueEntriesRepo.findCatalogueEntriesByCities([trip.origin.id, trip.destination.id])
-  const excursionCityIds = [...new Set(near.flatMap(entry => entry.kind === EItemKind.TRANSPORT &&
-    entry.cityId === trip.destination.id &&
-    entry.attributes.toCityId !== trip.origin.id
-    ? [entry.attributes.toCityId]
-    : []))]
-  const far = await repos.catalogueEntriesRepo.findCatalogueEntriesByCities(excursionCityIds)
+  const excursionCityIds = new Set(near.flatMap(entry => isDayTripLeg(entry, trip) ? [entry.attributes.toCityId] : []))
+  const far = await repos.catalogueEntriesRepo.findCatalogueEntriesByCities([...excursionCityIds])
 
-  // Origin-city entries other than transport to the destination are not trip options
-  return [...near, ...far].filter(entry => entry.cityId !== trip.origin.id ||
-    (entry.kind === EItemKind.TRANSPORT && entry.attributes.toCityId === trip.destination.id))
+  return [...near, ...far].filter((entry) => {
+    if (entry.kind !== EItemKind.TRANSPORT) return entry.cityId !== trip.origin.id
+
+    const { toCityId } = entry.attributes
+    if (entry.cityId === trip.origin.id) return toCityId === trip.destination.id
+    if (entry.cityId === trip.destination.id) return toCityId === trip.origin.id || isDayTripLeg(entry, trip)
+
+    // From a day-trip town, only the way back
+    return toCityId === trip.destination.id
+  })
 }
 
 const loadRunInputs = async (trip: TTrip) => {

@@ -4,7 +4,7 @@ PoC: a traveller asks an agent to plan a trip, closes the page, and gets a Whats
 
 ## Local development
 
-Runs against a local Supabase stack — Postgres and Auth are used (no realtime, no storage). The Supabase CLI does all of it: `supabase/migrations` is a symlink to `drizzle-out/`, `supabase/seed/local.sql` loads the fixture travellers, party, knowledge graph and catalogue, and `supabase/seed/trips.sql` demo trips with finished, failed and re-planned plans (configured in `supabase/config.toml`).
+Runs against a local Supabase stack — Postgres and Auth are used (no realtime, no storage). The Supabase CLI does all of it: `supabase/migrations` is a symlink to `drizzle-out/`, and `supabase/seed/catalogue.sql` loads the fixture catalogue — 10,000 stays, places and transport legs in 60 European cities (configured in `supabase/config.toml`). The SQL is generated: change `supabase/seed/catalogue/` and run `pnpm db:catalogue:generate`.
 
 **Prerequisites:** Node (see `.nvmrc`), pnpm, Docker, [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started). On Windows, clone with `git config --global core.symlinks true`.
 
@@ -15,7 +15,7 @@ pnpm db:start               # start the stack and apply migrations + seed
 pnpm dev
 ```
 
-Open http://localhost:3000 and log in as `olena@local.test` / `password123` (seeded by `supabase/seed/local.sql`, with Lisbon, Porto and Reykjavik trips), or create an account at `/signup`. `bohdan@local.test` / `password123` is a second user with one trip, for checking that trips don't leak across accounts.
+Open http://localhost:3000 and create an account at `/signup` — no users are seeded. Reykjavik has no catalogue entries on purpose, so a request there shows the failed state.
 
 | Command | What it does |
 |---|---|

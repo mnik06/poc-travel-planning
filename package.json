@@ -13,7 +13,8 @@
     "db:start": "supabase start && supabase migration up",
     "db:reset": "supabase db reset",
     "db:migration:run": "drizzle-kit migrate",
-    "db:migration:generate": "drizzle-kit generate"
+    "db:migration:generate": "drizzle-kit generate",
+    "db:catalogue:generate": "tsx supabase/seed/catalogue/generate-catalogue.ts"
   },
   "devDependencies": {
     "@nuxt/eslint": "^1.13.0",
