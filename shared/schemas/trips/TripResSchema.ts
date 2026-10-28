@@ -24,6 +24,10 @@ export const TripResSchema = z.object({
   notes: z.string().nullable(),
   status: z.enum(ETripStatus),
   failureReason: z.string().nullable(),
+  companionIds: z.array(z.uuid()),
+  whatsappOptIn: z.boolean(),
+  // null unless opted in
+  whatsappNumber: z.string().nullable(),
   travellers: z.array(z.object({
     id: z.uuid(),
     name: z.string(),
@@ -75,6 +79,12 @@ export const TripResSchema = z.object({
     failureReason: z.string().nullable(),
     startedAt: isoDateTime.nullable(),
     finishedAt: isoDateTime.nullable(),
+    exclusions: z.array(RunExclusionSchema)
+  }).nullable(),
+  // The run that produced the items on screen; null = the trip has never had a plan
+  planRun: z.object({
+    id: z.uuid(),
+    finishedAt: isoDateTime,
     exclusions: z.array(RunExclusionSchema)
   }).nullable()
 })

@@ -24,6 +24,28 @@ export const tripDaysRepo = (db: TDrizzle): ITripDaysRepo => ({
     return TripDaySchema.array().parse(rows)
   },
 
+  async findTripDayById (tripId, dayId) {
+    const [row] = await db
+      .select()
+      .from(tripDaysTable)
+      .where(and(eq(tripDaysTable.tripId, tripId), eq(tripDaysTable.id, dayId)))
+      .limit(1)
+
+    return row ? TripDaySchema.parse(row) : undefined
+  },
+
+  async updateTripDay (tripId, dayId, update) {
+    if (Object.keys(update).length === 0) return this.findTripDayById(tripId, dayId)
+
+    const [row] = await db
+      .update(tripDaysTable)
+      .set(update)
+      .where(and(eq(tripDaysTable.tripId, tripId), eq(tripDaysTable.id, dayId)))
+      .returning()
+
+    return row ? TripDaySchema.parse(row) : undefined
+  },
+
   async fillTripDayTitle (dayId, title) {
     await db
       .update(tripDaysTable)

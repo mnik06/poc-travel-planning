@@ -11,6 +11,7 @@ export const TripSchema = z.object({
   startDate: z.iso.date(),
   endDate: z.iso.date(),
   notes: z.string().nullable(),
+  timeZone: z.string(),
   status: z.enum(ETripStatus),
   failureReason: z.string().nullable(),
   whatsappNumber: z.string().nullable(),

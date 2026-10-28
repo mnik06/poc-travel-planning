@@ -43,6 +43,22 @@
   --color-ember-800: #6E330B;
   --color-ember-900: #4F250A;
   --color-ember-950: #2E1505;
+
+  /* "Planning" animation: a traveller dot walks the trail while the kind markers light up in turn */
+  --animate-trail-walk: trail-walk 3.6s ease-in-out infinite;
+  --animate-trail-stop: trail-stop 3.6s ease-in-out infinite;
+}
+
+@keyframes trail-walk {
+  0% { left: 0%; }
+  45%, 55% { left: 100%; }
+  100% { left: 0%; }
+}
+
+/* Each marker sets its own animation-delay so the pop follows the dot */
+@keyframes trail-stop {
+  0%, 20%, 100% { transform: scale(1); opacity: 0.45; }
+  10% { transform: scale(1.5); opacity: 1; }
 }
 
 /* Light-only PoC. Shades shifted one step darker than Nuxt UI defaults so muted text passes 4.5:1 on the sage ground */
@@ -76,4 +92,22 @@ body,
 
 body {
   background-color: var(--ui-bg-muted);
+}
+
+/* Tailwind v4 dropped the pointer cursor from buttons; Nuxt UI doesn't add one */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='checkbox']:not([data-disabled]),
+  [role='option']:not([data-disabled]),
+  [role='menuitem']:not([data-disabled]),
+  [role='tab']:not([data-disabled]),
+  a[href],
+  label[for],
+  label:has(input:not(:disabled)),
+  label:has([role='checkbox']:not([data-disabled])),
+  summary,
+  select:not(:disabled) {
+    cursor: pointer;
+  }
 }

@@ -1,4 +1,4 @@
-import { and, eq, ne, sql } from 'drizzle-orm'
+import { and, desc, eq, ne, sql } from 'drizzle-orm'
 
 import { tripsTable } from '~~/server/services/drizzle/schema'
 import type { ITripsRepo } from '~~/server/types/repos/ITripsRepo'
@@ -22,6 +22,27 @@ export const tripsRepo = (db: TDrizzle): ITripsRepo => ({
       .limit(1)
 
     return row ? TripSchema.parse(row) : undefined
+  },
+
+  async findTripByIdForUpdate (userId, tripId) {
+    const [row] = await db
+      .select()
+      .from(tripsTable)
+      .where(and(eq(tripsTable.userId, userId), eq(tripsTable.id, tripId)))
+      .limit(1)
+      .for('update')
+
+    return row ? TripSchema.parse(row) : undefined
+  },
+
+  async findTripsByUserId (userId) {
+    const rows = await db
+      .select()
+      .from(tripsTable)
+      .where(eq(tripsTable.userId, userId))
+      .orderBy(desc(tripsTable.createdAt), desc(tripsTable.id))
+
+    return TripSchema.array().parse(rows)
   },
 
   async findTripByIdUnscoped (tripId) {

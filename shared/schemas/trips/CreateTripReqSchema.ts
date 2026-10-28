@@ -3,6 +3,7 @@ import { z } from 'zod'
 
 import { CitySchema } from '~~/shared/schemas/cities/CitySchema'
 import { MAX_TRIP_DAYS } from '~~/shared/constants/trips'
+import { isValidTimeZone, localNow } from '~~/shared/utils/timeZone'
 
 export const CreateTripReqSchema = z.object({
   origin: z.object(CitySchema.shape, { error: 'Choose where the trip starts' }),
@@ -12,6 +13,8 @@ export const CreateTripReqSchema = z.object({
   companionIds: z.array(z.uuid()).default([]),
   notes: z.string().trim().max(1000).nullable()
     .default(null),
+  // The traveller's IANA zone: "today" and "now" for planning are theirs, not the server's
+  timeZone: z.string().refine(isValidTimeZone, 'Unknown time zone'),
   whatsappOptIn: z.boolean(),
   whatsappNumber: z.string().trim().regex(/^\+[1-9]\d{6,14}$/, 'Enter the number in international format, e.g. +48123456789').nullable()
     .default(null)
@@ -19,8 +22,7 @@ export const CreateTripReqSchema = z.object({
   if (req.origin.id === req.destination.id) {
     ctx.addIssue({ code: 'custom', path: ['destination'], message: 'Choose a destination other than the starting point' })
   }
-  // A day of slack: the browser's "today" can be a day behind the server's across time zones
-  if (dayjs(req.startDate).isBefore(dayjs().subtract(1, 'day'), 'day')) {
+  if (isValidTimeZone(req.timeZone) && req.startDate < localNow(req.timeZone).date) {
     ctx.addIssue({ code: 'custom', path: ['startDate'], message: 'Start date can\'t be in the past' })
   }
   const spanDays = dayjs(req.endDate).diff(req.startDate, 'day') + 1

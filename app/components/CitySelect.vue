@@ -5,7 +5,7 @@
     :items="items"
     by="id"
     ignore-filter
-    icon="icon:house"
+    :icon="icon"
     placeholder="Search for a city"
     :search-input="{ placeholder: 'Type at least 2 letters', loading }"
     size="xl"
@@ -21,6 +21,10 @@
 import type { TCity } from '~~/shared/schemas/cities/CitySchema'
 
 const model = defineModel<TCity | undefined>()
+
+const { icon = 'icon:house' } = defineProps<{
+  icon?: string
+}>()
 
 const toast = useToast()
 

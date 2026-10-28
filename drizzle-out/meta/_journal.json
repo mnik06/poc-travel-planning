@@ -15,6 +15,20 @@
       "when": 1793196558010,
       "tag": "0001_planning_core",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793201855379,
+      "tag": "0002_trip_time_zone",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793202955961,
+      "tag": "0003_trip_message_seq",
+      "breakpoints": true
     }
   ]
 }

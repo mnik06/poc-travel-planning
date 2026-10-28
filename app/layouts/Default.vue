@@ -1,6 +1,7 @@
 <template>
-  <div class="min-h-full flex flex-col bg-muted">
-    <header class="bg-default border-b border-default">
+  <!-- Only the area under the site header scrolls, so the header never moves -->
+  <div class="h-full flex flex-col bg-muted">
+    <header class="shrink-0 z-30 bg-default border-b border-default">
       <div class="max-w-5xl mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-4">
         <AppLogo />
 
@@ -29,9 +30,11 @@
       </div>
     </header>
 
-    <main class="max-w-5xl w-full mx-auto px-5 py-8 grow">
-      <slot />
-    </main>
+    <div ref="pageScroll" class="grow min-h-0 overflow-y-auto">
+      <main class="max-w-5xl w-full mx-auto px-5 py-8">
+        <slot />
+      </main>
+    </div>
 
     <Modals />
   </div>
@@ -51,6 +54,12 @@ useHead({
 })
 
 const route = useRoute()
+const pageScroll = useTemplateRef('pageScroll')
+
+// The router scrolls the window, which never scrolls here; a new page starts at the top of its own scroll area
+watch(() => route.path, () => {
+  pageScroll.value?.scrollTo({ top: 0 })
+})
 const authStore = useAuthStore()
 const supabaseUser = useSupabaseUser()
 

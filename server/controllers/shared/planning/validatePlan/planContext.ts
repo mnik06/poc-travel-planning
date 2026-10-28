@@ -1,4 +1,5 @@
 import type { IRunFacts } from '../factRules'
+import type { TPlanningClock } from '../planTime'
 
 import type { TSavePlanInput } from '~~/server/types/agent/SavePlanInput'
 import type { TCatalogueEntry } from '~~/server/types/catalogue/CatalogueEntry'
@@ -18,6 +19,7 @@ export interface IPlanContext {
   facts: IRunFacts
   // Catalogue refs of items the traveller removed
   removedRefs: Set<string>
+  clock: TPlanningClock
 }
 
 // One accepted plan item: catalogue entry resolved, times applied, citations checked

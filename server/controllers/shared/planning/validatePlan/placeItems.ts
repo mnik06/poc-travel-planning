@@ -1,4 +1,4 @@
-import { findMatchedPreferences, findViolatedFacts } from '../factRules'
+import { findMatchedPreferences, findViolatedFacts, toCitedFact } from '../factRules'
 import { isWithinHours } from '../planTime'
 
 import type { IPlacedItem, IPlanContext } from './planContext'
@@ -51,7 +51,7 @@ const resolveCitations = (ctx: IPlanContext, entry: TCatalogueEntry, item: TInpu
     } else if (findMatchedPreferences(entry, [preference]).length === 0) {
       errors.push(`${label(entry)} doesn't match the preference "${preference.value}", so it can't cite it.`)
     } else {
-      citedFacts.push({ id: preference.id, value: preference.value })
+      citedFacts.push(toCitedFact(preference, ctx.facts))
     }
   }
 
@@ -77,6 +77,11 @@ const placeItem = (ctx: IPlanContext, date: string, item: TInputItem, usedRefs: 
 
   const resolved = resolveTime(entry, item.time)
   if ('error' in resolved) return { errors: [resolved.error] }
+  // A stay can be checked into late; transport and places can't start in the traveller's past
+  const { notBefore } = ctx.clock
+  if (date === notBefore?.date && entry.kind !== EItemKind.STAY && resolved.time < notBefore.time) {
+    return { errors: [`${label(entry)} at ${resolved.time} is too soon: on ${date} nothing may start before ${notBefore.time}.`] }
+  }
   // Only a placed item claims its ref, so a dropped one doesn't turn a later valid use into "already in the plan"
   usedRefs.add(entry.ref)
 

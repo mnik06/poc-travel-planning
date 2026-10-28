@@ -8,7 +8,7 @@ References: `server/repos/index.ts` for available repos
 
 ```
 server/controllers/
-├── trips/                      # createTrip, getTrip, replanTrip (plan editing endpoints: planned)
+├── trips/                      # createTrip, getTrip, listTrips, replanTrip, updateTripDay
 ├── knowledge-graph/            # people + facts; compileFactRule turns a fact's text into a rule
 └── shared/
     └── planning/               # the agent run: queue job, tools, plan validation, finish/fail — see its README.md

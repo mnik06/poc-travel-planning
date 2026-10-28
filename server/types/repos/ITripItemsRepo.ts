@@ -6,4 +6,9 @@ export interface ITripItemsRepo {
   // Includes removed items
   findTripItemsByTripId: (tripId: string) => Promise<TTripItem[]>
   deleteLiveTripItemsByTripId: (tripId: string) => Promise<number>
+  // Includes removed items
+  findTripItemsByDayIdAndIds: (dayId: string, itemIds: string[]) => Promise<TTripItem[]>
+  // Already removed items keep their original removedAt
+  markTripItemsRemoved: (dayId: string, itemIds: string[]) => Promise<number>
+  updateTripItemNote: (dayId: string, itemId: string, note: string | null) => Promise<TTripItem | undefined>
 }

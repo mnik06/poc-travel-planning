@@ -2,6 +2,7 @@ import { tool } from '@langchain/core/tools'
 import { z } from 'zod'
 
 import type { IRunFacts } from './factRules'
+import type { TPlanningClock } from './planTime'
 import { exclusionKey, findMatchedPreferences, findViolatedFacts, toExclusions } from './factRules'
 import { validatePlan } from './validatePlan/validatePlan'
 
@@ -24,6 +25,7 @@ interface IBuildPlanningToolsArgs {
   facts: IRunFacts
   candidates: TCatalogueEntry[]
   exclusions: Map<string, TRunExclusion>
+  clock: TPlanningClock
   // Aborted at the deadline or the final rejection; the model may still call tools after it
   signal: AbortSignal
   // Called on the rejection that ends the run
@@ -39,7 +41,7 @@ const toolResult = (value: unknown) => JSON.stringify(value)
  * Hard constraints are applied in code before the agent sees an entry, and save_plan re-checks everything.
  */
 export const buildPlanningTools = (args: IBuildPlanningToolsArgs) => {
-  const { trip, runId, dates, travellers, facts, candidates, exclusions, signal, onRejectedOut } = args
+  const { trip, runId, dates, travellers, facts, candidates, exclusions, clock, signal, onRejectedOut } = args
   const nameById = new Map(travellers.map(t => [t.person.id, t.name]))
 
   const recordExclusions = async (found: TRunExclusion[]) => {
@@ -114,7 +116,7 @@ export const buildPlanningTools = (args: IBuildPlanningToolsArgs) => {
     const results = inRoute.flatMap((entry) => {
       const violated = findViolatedFacts(entry, facts.hard)
       if (violated.length > 0) {
-        removed.push(...toExclusions(entry, violated))
+        removed.push(...toExclusions(entry, violated, facts))
 
         return []
       }
@@ -169,6 +171,7 @@ export const buildPlanningTools = (args: IBuildPlanningToolsArgs) => {
       entriesByRef,
       facts,
       removedRefs,
+      clock,
       exclusions: [...exclusions.values()]
     })
     if (plan) {

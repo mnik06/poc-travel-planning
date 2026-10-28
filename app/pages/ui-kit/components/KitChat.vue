@@ -20,6 +20,13 @@
       <PlanningStatus />
 
       <ChatBubble from="agent">
+        <PlanningTrail compact class="my-1.5 ml-1.5" />
+        <p>Planning in the background. You can close this page.</p>
+      </ChatBubble>
+
+      <PlanningTrail class="self-center my-6" />
+
+      <ChatBubble from="agent">
         <p>Your plan is ready. It uses only places from the catalogue and respects the rules in your profile.</p>
         <UButton>Open the plan</UButton>
       </ChatBubble>

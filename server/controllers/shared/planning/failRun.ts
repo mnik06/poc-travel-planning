@@ -17,10 +17,13 @@ export const failRun = async (tripId: string, runId: string, reason: string) => 
     const run = await txRepos.tripRunsRepo.finishTripRun(runId, ERunStatus.FAILED, reason)
     if (!run) return false
 
+    const runs = await txRepos.tripRunsRepo.findTripRunsByTripId(tripId)
+    const replanned = runs.some(other => other.status === ERunStatus.SUCCEEDED)
+
     await Promise.all([
       txRepos.tripsRepo.updateTripStatus(tripId, ETripStatus.FAILED, reason),
       txRepos.tripMessagesRepo.insertTripMessages([
-        { tripId, author: EMessageAuthor.AGENT, kind: EMessageKind.FAILED, body: buildFailedMessage(reason) }
+        { tripId, author: EMessageAuthor.AGENT, kind: EMessageKind.FAILED, body: buildFailedMessage(reason, replanned) }
       ])
     ])
 

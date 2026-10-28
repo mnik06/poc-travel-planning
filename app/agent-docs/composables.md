@@ -52,4 +52,4 @@ export function usePlanItemActions (tripId: string) {
 Composables call the **singleton services** directly (`tripsService.deleteItem(...)`) — no `useXxxService()` wrapper. Named export only (no `export default`).
 
 - Service does the API call; composable orchestrates the user-facing flow
-- The toast carries the server's message (`FetchError.data.message`) when there is one, not only a generic line. `getErrorMessage` above stands for a small `app/utils/` helper that reads it — planned, add it with the first composable that needs it
+- The toast carries the server's message (`FetchError.data.message`) when there is one, not only a generic line. `getErrorMessage` (`app/utils/errorUtils.ts`) reads it, including the first issue of a rejected Zod body; `getFormErrors` maps those issues onto `UFormField` names

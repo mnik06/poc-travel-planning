@@ -11,18 +11,25 @@ export const RUN_FAILURE = {
   error: 'Something went wrong while planning.',
   notStarted: 'Planning couldn\'t start. Try again.',
   stopped: 'Planning stopped unexpectedly.',
-  catalogueChanged: 'The catalogue changed while planning. Try again.'
+  catalogueChanged: 'The catalogue changed while planning. Try again.',
+  tripStarted: 'This trip has already started, and only trips that haven\'t begun can be planned.'
 } as const
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
 
-export const buildReadyMessage = (plan: TSavedPlan) => {
+// `replanned`: an earlier run had produced a plan, so this one replaces it
+export const buildReadyMessage = (plan: TSavedPlan, replanned: boolean) => {
   const itemCount = plan.days.reduce((sum, day) => sum + day.items.length, 0)
   const gaps = plan.gaps.length > 0
     ? ` ${plural(plan.gaps.length, 'part')} couldn't be filled from the catalogue — they're listed in the plan.`
     : ''
 
-  return `Your plan is ready: ${plural(plan.days.length, 'day')} with ${plural(itemCount, 'planned item')}.${gaps} Nothing has been booked or paid.`
+  const summary = `${plural(plan.days.length, 'day')} with ${plural(itemCount, 'planned item')}`
+  const lead = replanned ? `Your plan has been re-planned: ${summary}.` : `Your plan is ready: ${summary}.`
+
+  return `${lead}${gaps} Nothing has been booked or paid.`
 }
 
-export const buildFailedMessage = (reason: string) => `I couldn't finish this plan. ${reason} Nothing has been booked or paid.`
+export const buildFailedMessage = (reason: string, replanned: boolean) => replanned
+  ? `I couldn't re-plan this trip. ${reason} Your previous plan is still there. Nothing has been booked or paid.`
+  : `I couldn't finish this plan. ${reason} Nothing has been booked or paid.`

@@ -1,3 +1,5 @@
+import type { TPlanningClock } from './planTime'
+
 import type { TTrip } from '~~/server/types/trips/Trip'
 
 export const PLANNING_SYSTEM_PROMPT = `You plan trips from a fixed catalogue. You never book, reserve, pay or contact anyone — you only choose catalogue entries.
@@ -13,6 +15,7 @@ What a plan must contain:
 - 2–4 places a day, at least one of them food. On day 1 places come after arrival; on the last day before the way home.
 - A place in another city only on a day that also has the transport to that city.
 - Places within their opening hours; give each place a sensible visit time (HH:mm).
+- When the request gives an earliest start time, nothing that day may start earlier: pick later transport and places, or state a gap. A stay may be checked into late.
 - Whatever you can't fill, state as a gap (kind, date, reason) — never invent an entry or reuse an unrelated one.
 
 Grounding:
@@ -27,4 +30,9 @@ Grounding:
 
 If save_plan rejects the plan, fix every listed point and save once more. After "Plan saved", stop.`
 
-export const buildPlanningMessage = (trip: TTrip) => `Plan trip ${trip.id}: from ${trip.origin.name} (cityId ${trip.origin.id}) to ${trip.destination.name} (cityId ${trip.destination.id}), ${trip.startDate} to ${trip.endDate}. Read the trip and profile first.`
+export const buildPlanningMessage = (trip: TTrip, { now, notBefore }: TPlanningClock) => [
+  `Plan trip ${trip.id}: from ${trip.origin.name} (cityId ${trip.origin.id}) to ${trip.destination.name} (cityId ${trip.destination.id}), ${trip.startDate} to ${trip.endDate}.`,
+  `It is now ${now.date} ${now.time} where the traveller is.`,
+  notBefore ? `Earliest start time: nothing on ${notBefore.date} may start before ${notBefore.time}.` : '',
+  'Read the trip and profile first.'
+].filter(Boolean).join(' ')

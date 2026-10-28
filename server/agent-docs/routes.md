@@ -7,12 +7,12 @@ Nuxt file-based server routes under `server/api/`. Filename determines HTTP meth
 ```
 server/api/
 ├── trips/
+│   ├── index.get.ts                      # the user's trips, newest first
 │   ├── index.post.ts                     # create trip, enqueue the run, respond immediately
 │   ├── [tripId].get.ts                   # trip + days + items + gaps + messages + latest run
 │   └── [tripId]/
 │       ├── replan.post.ts                # new run over the edited trip (409 while planning)
-│       ├── days/[dayId].patch.ts         # planned: edit a day / add a note
-│       └── items/[itemId].delete.ts      # planned: remove an item
+│       └── days/[dayId].patch.ts         # "Save day": title, note, item removals and notes in one request
 ├── knowledge-graph/
 │   ├── index.get.ts                      # people + facts as nodes/edges
 │   ├── people/                           # add / remove companions

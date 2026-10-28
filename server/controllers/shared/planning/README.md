@@ -29,6 +29,19 @@ worker (startPlanningWorker, in the web process) ◀─────────�
   catalogue row. Messages are templated (`runMessages.ts`), so no agent text reaches the conversation.
 - **Exclusions are disclosed in full.** At start every candidate entry (destination, both legs, one-hop excursion
   cities) is run through the hard rules and the removals are stored, not only those the agent happened to search.
+- **Run records outlive the profile.** Exclusions and cited facts carry the fact's kind, domain and subject name
+  (`toExclusions`, `toCitedFact`), so the plan's aside still reads right after a fact or companion is deleted.
+- **A traveller's note is never lost.** `finishRun` carries each live item's note to the first new item for the same
+  catalogue entry, else appends it to that day's note as "Note on <name>: <note>" (`carryItemNotes`). Day titles the
+  traveller set (`titleSetByTraveller`) are never overwritten; `fillTripDayTitle` only fills empty ones.
+- **Day edits can't race a run.** `updateTripDay` locks the trip row (`findTripByIdForUpdate`) and rejects a `planning`
+  trip with 409, so `markTripPlanning` waits for the save to commit and the next run reads the edited trip.
+- **Planning runs on the traveller's clock.** The trip stores the request's IANA `timeZone`; `planningClock` gives "now"
+  there. A run for a trip whose start date has passed fails (`tripStarted`); when the trip starts today, nothing but
+  the stay may start before now + 1 h (rounded up to the quarter hour) — told to the agent and enforced in `placeItems`.
+  Catalogue times are local to their city, and the traveller is assumed to be in their request's zone.
+- **A re-plan says so.** With an earlier succeeded run, the ack (`REPLAN_ACK_MESSAGE`), ready and failed messages use
+  re-plan wording; "Try again" after a failed first run keeps the first-plan wording.
 - **Removed items stay.** `deleteLiveTripItemsByTripId` skips `removedAt` rows; that's why `trip_items`' position
   uniqueness is a partial index over live items.
 

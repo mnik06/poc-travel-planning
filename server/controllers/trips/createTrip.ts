@@ -45,6 +45,7 @@ export const createTrip = async (user: TUser, req: TCreateTripReq) => {
       startDate: req.startDate,
       endDate: req.endDate,
       notes: req.notes || null,
+      timeZone: req.timeZone,
       status: ETripStatus.PLANNING,
       whatsappOptIn: req.whatsappOptIn,
       // Not stored without consent

@@ -1,3 +1,4 @@
+import { carryItemNotes } from './carryItemNotes'
 import { onRunFinished } from './onRunFinished'
 import { addMinutes } from './planTime'
 import { buildReadyMessage } from './runMessages'
@@ -54,7 +55,10 @@ const toTripItem = (tripId: string, dayId: string, position: number, entry: TCat
   return { ...base, endTime: null, transport: null }
 }
 
-/** Writes an accepted plan in one transaction and sets the trip `ready`; previous live items and gaps are replaced. */
+/**
+ * Writes an accepted plan in one transaction and sets the trip `ready`; previous live items and gaps are replaced,
+ * their notes carried over (`carryItemNotes`).
+ */
 export const finishRun = async ({ tripId, runId, plan, days, entriesByRef }: IFinishRunArgs) => {
   const dayByDate = new Map(days.map(day => [day.date, day]))
   const items = plan.days.flatMap((planDay) => {
@@ -72,17 +76,25 @@ export const finishRun = async ({ tripId, runId, plan, days, entriesByRef }: IFi
     const run = await txRepos.tripRunsRepo.finishTripRun(runId, ERunStatus.SUCCEEDED, null)
     if (!run) return false
 
+    const [previous, runs] = await Promise.all([
+      txRepos.tripItemsRepo.findTripItemsByTripId(tripId),
+      txRepos.tripRunsRepo.findTripRunsByTripId(tripId)
+    ])
+    const replanned = runs.some(other => other.id !== runId && other.status === ERunStatus.SUCCEEDED)
+    const carried = carryItemNotes(previous, items, days)
+
     await Promise.all([
       txRepos.tripItemsRepo.deleteLiveTripItemsByTripId(tripId),
       txRepos.tripGapsRepo.deleteTripGapsByTripId(tripId)
     ])
     await Promise.all([
-      txRepos.tripItemsRepo.insertTripItems(items),
+      txRepos.tripItemsRepo.insertTripItems(carried.items),
+      ...[...carried.dayNotes].map(([dayId, note]) => txRepos.tripDaysRepo.updateTripDay(tripId, dayId, { note })),
       txRepos.tripGapsRepo.insertTripGaps(plan.gaps.map(gap => ({ tripId, ...gap }))),
       ...titles.map(({ day, title }) => txRepos.tripDaysRepo.fillTripDayTitle(day.id, title)),
       txRepos.tripsRepo.updateTripStatus(tripId, ETripStatus.READY, null),
       txRepos.tripMessagesRepo.insertTripMessages([
-        { tripId, author: EMessageAuthor.AGENT, kind: EMessageKind.READY, body: buildReadyMessage(plan) }
+        { tripId, author: EMessageAuthor.AGENT, kind: EMessageKind.READY, body: buildReadyMessage(plan, replanned) }
       ])
     ])
 

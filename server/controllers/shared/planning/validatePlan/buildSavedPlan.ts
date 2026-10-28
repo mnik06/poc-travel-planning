@@ -27,7 +27,13 @@ export const buildSavedPlan = (
     // A gap lists the hard constraints that removed entries of its kind, so "nothing fits" is traceable
     const removedByFact = new Map(exclusions
       .filter(exclusion => ctx.entriesByRef.get(exclusion.ref)?.kind === gap.kind)
-      .map(exclusion => [exclusion.factId, { id: exclusion.factId, value: exclusion.factValue }]))
+      .map(exclusion => [exclusion.factId, {
+        id: exclusion.factId,
+        value: exclusion.factValue,
+        kind: exclusion.factKind,
+        domain: exclusion.factDomain,
+        subjectName: exclusion.subjectName
+      }]))
 
     return { kind: gap.kind, date: gap.date ?? null, reason: gap.reason, facts: [...removedByFact.values()] }
   })

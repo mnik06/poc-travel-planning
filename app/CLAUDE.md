@@ -1,6 +1,6 @@
 ## Project Overview
 
-**Trip Planner frontend** — Nuxt 4 SPA for the traveller. Planned screens: the conversation page (destination, dates, who's going, WhatsApp number + opt-in; shows the agent's acknowledgement), the plan page (day-by-day stays and places marked *planned*; edit a day, remove an item, add a note), and a knowledge-graph view (traveller, companions, preferences, hard constraints). Today only `app/pages/index.vue` (a health check) exists.
+**Trip Planner frontend** — Nuxt 4 SPA for the traveller. Built: the request form (`/`), the trips list, and the trip page (`/trips/:tripId`, Conversation and Plan tabs with day editing). The knowledge-graph view (traveller, companions, preferences, hard constraints) is planned.
 
 ## Tech Stack
 
@@ -69,8 +69,6 @@ Live reference at `/ui-kit` (`app/pages/ui-kit/`). Check it before building a sc
 
 - **Tokens** — `app/assets/styles/main.css`: palettes `forest` (primary, success), `moss` (neutral), `ember` (hard rules) and the `--ui-*` overrides (muted text one step darker for 4.5:1 on the sage ground). Fonts: `font-display` (Bricolage Grotesque) for titles, times and names; `font-sans` (Hanken Grotesk) for the rest
 - **Semantic colours** — `app/app.config.ts`. `color="rule"` is registered in `nuxt.config.ts` (`ui.theme.colors`) and is used **only** for hard constraints — never for warnings or decoration. Page ground is `bg-muted`, cards and inputs `bg-default`
-- **Trip components** (`app/components/`): `TripStatusBadge`, `PlanDay` + `PlanTrailItem` + `PlanItemCard` (the trail; marker shape carries the kind: stay = square, place = ring, transport = diamond), `PlanItemMarker`, `PlanDayNote`, `MissingFact` (render a gap as "… not in catalogue", never fill it), `PlanningStatus`, `NothingBookedNotice`, `PersonNode`, `ProfileFactCard` (solid ember = hard rule, dashed green = preference), `ChatBubble`, `AppLogo`
-- `IPlanItem` (`app/types/plan.types.d.ts`) is the view shape until the trip Res schema lands in `shared/schemas/trips/`
 
 ### Modals
 

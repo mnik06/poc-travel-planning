@@ -1,5 +1,8 @@
 import dayjs from 'dayjs'
 
+import type { TTrip } from '~~/server/types/trips/Trip'
+import { localNow } from '~~/shared/utils/timeZone'
+
 // Any fixed day works: only the clock part of these values matters
 const CLOCK_DAY = '2000-01-01'
 
@@ -25,3 +28,24 @@ export const listTripDates = (startDate: string, endDate: string) => {
 
   return dates
 }
+
+// Leaves time to get to the first item: a run takes minutes, the traveller needs more
+const EARLIEST_START_BUFFER_MIN = 60
+
+/**
+ * "Now" where the traveller is, and on the trip's first day when that is today, the earliest time anything may start
+ * (an hour ahead, rounded up to the quarter hour). Catalogue times are local; the traveller is taken to be in their
+ * request's time zone.
+ */
+export const planningClock = (trip: Pick<TTrip, 'timeZone' | 'startDate'>) => {
+  const now = localNow(trip.timeZone)
+  if (now.date !== trip.startDate) return { now, notBefore: null }
+
+  const [hours, minutes] = addMinutes(now.time, EARLIEST_START_BUFFER_MIN).split(':').map(Number)
+  const rounded = Math.ceil((hours! * 60 + minutes!) / 15) * 15
+  const time = rounded >= 24 * 60 ? '23:59' : `${String(Math.floor(rounded / 60)).padStart(2, '0')}:${String(rounded % 60).padStart(2, '0')}`
+
+  return { now, notBefore: { date: trip.startDate, time } }
+}
+
+export type TPlanningClock = ReturnType<typeof planningClock>

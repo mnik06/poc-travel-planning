@@ -1,3 +1,5 @@
+import { cpSync, realpathSync } from 'node:fs'
+import { join } from 'node:path'
 import {
   IconNamesGenerator,
   ModalsGenerator,
@@ -78,7 +80,18 @@ export default defineNuxtConfig({
 
   // One always-on Fly machine: the queue worker lives in this process
   nitro: {
-    preset: 'node-server'
+    preset: 'node-server',
+    hooks: {
+      // langgraph-sdk's dist imports deps vendored under dist/node_modules/.pnpm, which output tracing drops
+      compiled (nitro) {
+        if (nitro.options.dev) {
+          return
+        }
+        const langgraph = realpathSync(join(nitro.options.rootDir, 'node_modules/@langchain/langgraph'))
+        const vendored = 'langgraph-sdk/dist/node_modules'
+        cpSync(join(langgraph, '..', vendored), join(nitro.options.output.serverDir, 'node_modules/@langchain', vendored), { recursive: true })
+      }
+    }
   },
 
   vite: {

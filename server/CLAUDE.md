@@ -68,7 +68,7 @@ controller → (repo | service | useDrizzle().transaction)
 
 - `useDrizzle()` from `server/utils/drizzle.ts` returns a singleton driver over a `pg` `Pool`. Auto-imported. Connection string from `useRuntimeConfig().databaseUrl` (`NUXT_DATABASE_URL`)
 - Schema in `server/services/drizzle/schema.ts`. `casing: 'snake_case'` — no explicit column names
-- Migrations in `drizzle-out/`. Generated via `pnpm db:migration:generate` — never hand-written. Fixture data in `supabase/seed/local.sql`
+- Migrations in `drizzle-out/`. Generated via `pnpm db:migration:generate` — never hand-written. Fixture data in `supabase/seed/local.sql`, demo trips in `supabase/seed/trips.sql`
 
 ### Error Handling
 

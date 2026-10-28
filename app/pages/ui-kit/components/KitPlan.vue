@@ -23,7 +23,7 @@
       </template>
 
       <PlanTrailItem v-for="item in items" :key="item.id" :kind="item.kind">
-        <PlanItemCard :item="item" />
+        <PlanItemCard :item="item" :timeLabel="timeLabels[item.id]" />
       </PlanTrailItem>
 
       <template #after>
@@ -54,46 +54,57 @@ const markers = [
   { kind: EItemKind.TRANSPORT, label: 'Transport' }
 ]
 
-const items: IPlanItem[] = [
+const planned = { status: 'planned' as const, endTime: null, transport: null, citedFacts: [], note: null }
+
+const items: TTripItemRes[] = [
   {
+    ...planned,
     id: 't2',
+    position: 0,
     kind: EItemKind.TRANSPORT,
     name: 'Train',
     time: '09:11',
-    timeNote: 'Departs',
-    transport: { from: 'Rossio', to: 'Sintra', arrives: '09:51' },
-    why: 'Arrives in time for the 10:30 palace entry.',
-    price: '€2.40 per person',
+    endTime: '09:51',
+    transport: { from: 'Lisbon', to: 'Sintra', departs: '09:11', arrives: '09:51', arrivesNextDay: false },
+    why: 'No stored preference applied. Arrives in time for the 10:30 palace entry.',
+    price: { amount: 2.4, currency: 'EUR', unit: 'per_person' },
     source: 'transport/tr-0031'
   },
   {
+    ...planned,
     id: 'g',
+    position: 1,
     kind: EItemKind.PLACE,
     name: 'Palácio da Pena',
     time: '10:30',
-    timeNote: 'Timed entry',
-    why: 'Earliest timed entry listed in the catalogue.',
-    price: '€20 per adult',
+    why: 'No stored preference applied. Earliest timed entry listed in the catalogue.',
+    price: { amount: 20, currency: 'EUR', unit: 'per_adult' },
     source: 'places/lis-410'
   },
   {
+    ...planned,
     id: 'i',
+    position: 2,
     kind: EItemKind.PLACE,
     name: 'Raiz Vegetarian Kitchen, Sintra',
-    time: null,
+    time: '13:00',
     why: 'Vegetarian restaurant near Sintra station.',
     price: null,
-    source: 'places/lis-433'
+    source: 'places/lis-433',
+    note: 'Book a table for four.'
   },
   {
+    ...planned,
     id: 'a',
+    position: 3,
     kind: EItemKind.STAY,
     name: 'Casa do Largo, Graça',
-    time: '21:00',
-    timeNote: 'Back at stay',
-    why: 'Same stay as Day 1.',
-    price: '€142 per night',
+    time: '15:00',
+    why: 'Quiet, walkable neighbourhood.',
+    price: { amount: 142, currency: 'EUR', unit: 'per_night' },
     source: 'stays/lis-014'
   }
 ]
+
+const timeLabels: Record<string, string> = { t2: 'Departs', a: 'Check-in' }
 </script>

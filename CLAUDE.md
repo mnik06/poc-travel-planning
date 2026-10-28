@@ -27,7 +27,7 @@ app/                        # Frontend (Vue 3). See app/CLAUDE.md
 server/                     # Backend (Nitro/H3 + Drizzle + Zod). See server/CLAUDE.md
 shared/                     # Cross-boundary Zod schemas, enums, constants used by both
 drizzle-out/                # Generated Drizzle migrations
-supabase/                   # Local Supabase stack: config.toml, seed/local.sql; migrations/ is a symlink to drizzle-out/
+supabase/                   # Local Supabase stack: config.toml, seed/local.sql + seed/trips.sql; migrations/ is a symlink to drizzle-out/
 dts/                        # Global TS declarations (auto-loaded)
 ```
 
@@ -78,7 +78,7 @@ These are product invariants — any code path that touches the agent or the pla
 
 ## Local Development
 
-Local runs against the Supabase CLI stack — only its Postgres is used. `pnpm dev` reads `.env.local`, which points at `127.0.0.1` (see `.env.example`, README). `pnpm db:start` starts the stack and applies migrations; the Supabase CLI applies `drizzle-out/` through the `supabase/migrations` symlink — never run `supabase migration new`. Fixture data (traveller profile, party, knowledge-graph preferences, catalogue) lives in `supabase/seed/local.sql` and is reloaded by `pnpm db:reset`.
+Local runs against the Supabase CLI stack — only its Postgres is used. `pnpm dev` reads `.env.local`, which points at `127.0.0.1` (see `.env.example`, README). `pnpm db:start` starts the stack and applies migrations; the Supabase CLI applies `drizzle-out/` through the `supabase/migrations` symlink — never run `supabase migration new`. Fixture data (traveller profile, party, knowledge-graph preferences, catalogue, a second user) lives in `supabase/seed/local.sql`; demo trips in every plan state in `supabase/seed/trips.sql`. Both are reloaded by `pnpm db:reset`.
 
 ## Verify Before Done
 

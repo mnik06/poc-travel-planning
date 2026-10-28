@@ -2,7 +2,7 @@ name: Deploy to Fly
 
 on:
   push:
-    branches: [stage, master]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:

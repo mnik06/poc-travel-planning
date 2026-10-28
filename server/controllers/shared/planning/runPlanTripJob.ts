@@ -3,7 +3,7 @@ import { exclusionKey, findViolatedFacts, splitRunFacts, toExclusions } from './
 import { failRun } from './failRun'
 import { finishRun } from './finishRun'
 import { buildPlanningMessage, PLANNING_SYSTEM_PROMPT } from './planningPrompt'
-import { listTripDates } from './planTime'
+import { listTripDates, planningClock } from './planTime'
 import { RUN_FAILURE } from './runMessages'
 
 import { repos } from '~~/server/repos'
@@ -45,9 +45,11 @@ const loadRunInputs = async (trip: TTrip) => {
     repos.usersRepo.findUserById(trip.userId)
   ])
 
+  const travellers = people.map(person => ({ person, name: person.name ?? user?.fullName ?? 'Traveller' }))
+
   return {
-    travellers: people.map(person => ({ person, name: person.name ?? user?.fullName ?? 'Traveller' })),
-    facts: splitRunFacts(facts),
+    travellers,
+    facts: splitRunFacts(facts, new Map(travellers.map(t => [t.person.id, t.name]))),
     candidates
   }
 }
@@ -99,6 +101,9 @@ const plan = async ({ tripId, runId }: IPlanTripJob) => {
   const remainingMs = started.run.startedAt!.getTime() + agentRunTimeoutSeconds * 1000 - Date.now()
   if (remainingMs <= 0) throw new RunStop(RUN_FAILURE.timeout)
 
+  const clock = planningClock(trip)
+  if (clock.now.date > trip.startDate) throw new RunStop(RUN_FAILURE.tripStarted)
+
   const dates = listTripDates(trip.startDate, trip.endDate)
   const destinationEntries = inputs.candidates.filter(entry => entry.cityId === trip.destination.id)
   if (destinationEntries.length === 0) throw new RunStop(RUN_FAILURE.noDestinationOptions)
@@ -106,7 +111,7 @@ const plan = async ({ tripId, runId }: IPlanTripJob) => {
   // Every candidate removed by a hard constraint is disclosed, not only the ones the agent happens to search
   const exclusions = new Map<string, TRunExclusion>(started.run.exclusions.map(e => [exclusionKey(e), e]))
   inputs.candidates
-    .flatMap(entry => toExclusions(entry, findViolatedFacts(entry, inputs.facts.hard)))
+    .flatMap(entry => toExclusions(entry, findViolatedFacts(entry, inputs.facts.hard), inputs.facts))
     .forEach(exclusion => exclusions.set(exclusionKey(exclusion), exclusion))
   await repos.tripRunsRepo.updateTripRunExclusions(runId, [...exclusions.values()])
 
@@ -125,13 +130,14 @@ const plan = async ({ tripId, runId }: IPlanTripJob) => {
     facts: inputs.facts,
     candidates: inputs.candidates,
     exclusions,
+    clock,
     signal: controller.signal,
     onRejectedOut: () => { controller.abort(new RunStop(RUN_FAILURE.rejectedTwice)) }
   })
 
   await runWithDeadline(signal => useAgentService().runAgent({
     threadId: runId,
-    message: buildPlanningMessage(trip),
+    message: buildPlanningMessage(trip, clock),
     systemPrompt: PLANNING_SYSTEM_PROMPT,
     tools,
     signal,

@@ -19,7 +19,7 @@ export const tripMessagesRepo = (db: TDrizzle): ITripMessagesRepo => ({
       .select()
       .from(tripMessagesTable)
       .where(eq(tripMessagesTable.tripId, tripId))
-      .orderBy(asc(tripMessagesTable.createdAt), asc(tripMessagesTable.id))
+      .orderBy(asc(tripMessagesTable.createdAt), asc(tripMessagesTable.seq))
 
     return TripMessageSchema.array().parse(rows)
   }

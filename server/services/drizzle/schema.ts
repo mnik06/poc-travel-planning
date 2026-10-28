@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import {
+  bigint,
   boolean,
   char,
   date,
@@ -95,6 +96,8 @@ export const tripsTable = pgTable('trips', {
   // inclusive
   endDate: date().notNull(),
   notes: text(),
+  // The traveller's IANA zone at request time: "today" and "now" when planning
+  timeZone: varchar({ length: 64 }).notNull().default('UTC'),
   status: varchar({ length: 20 }).notNull(),
   failureReason: text(),
   whatsappNumber: varchar({ length: 20 }),
@@ -170,7 +173,9 @@ export const tripMessagesTable = pgTable('trip_messages', {
   author: varchar({ length: 20 }).notNull(),
   kind: varchar({ length: 20 }).notNull(),
   body: text().notNull(),
-  createdAt: createdAt()
+  createdAt: createdAt(),
+  // Messages written in one transaction share createdAt (now() is the tx start); this keeps their insert order
+  seq: bigint({ mode: 'number' }).generatedAlwaysAsIdentity()
 }, t => [
   index('trip_messages_trip_id_created_at_idx').on(t.tripId, t.createdAt)
 ]).enableRLS()

@@ -2,6 +2,7 @@ import { repos } from '~~/server/repos'
 import { createUserError } from '~~/server/utils/errorUtils'
 import type { TUser } from '~~/server/types/user/User'
 import { EPersonRole } from '~~/shared/schemas/knowledge-graph/PersonRole'
+import { ERunStatus } from '~~/shared/schemas/trips/RunStatus'
 
 export const getTrip = async (user: TUser, tripId: string) => {
   const trip = await repos.tripsRepo.findTripById(user.id, tripId)
@@ -18,11 +19,14 @@ export const getTrip = async (user: TUser, tripId: string) => {
 
   const liveItemsByDay = Map.groupBy(items.filter(item => item.removedAt === null), item => item.dayId)
   const [latestRun] = runs
-  // A queued re-plan hasn't snapshot its facts yet; the plan on screen is still the one an earlier run checked
-  const unverifiedFacts = runs.find(run => run.startedAt !== null)?.unverifiedFacts ?? []
+  // Items on screen come from the newest succeeded run, also while a re-plan runs or after it failed
+  const planRun = runs.find(run => run.status === ERunStatus.SUCCEEDED)
+  // Describe the plan on screen; before any plan, the run that has started checking facts
+  const unverifiedFacts = (planRun ?? runs.find(run => run.startedAt !== null))?.unverifiedFacts ?? []
 
   return {
     ...trip,
+    companionIds: people.filter(person => person.role === EPersonRole.COMPANION).map(person => person.id),
     travellers: people
       .map(person => ({ id: person.id, name: person.name ?? user.fullName, role: person.role }))
       .sort((a, b) => Number(b.role === EPersonRole.TRAVELLER) - Number(a.role === EPersonRole.TRAVELLER)),
@@ -40,6 +44,7 @@ export const getTrip = async (user: TUser, tripId: string) => {
     gaps,
     unverifiedFacts,
     messages,
-    latestRun: latestRun ?? null
+    latestRun: latestRun ?? null,
+    planRun: planRun ? { id: planRun.id, finishedAt: planRun.finishedAt!, exclusions: planRun.exclusions } : null
   }
 }
