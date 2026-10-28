@@ -32,6 +32,16 @@ export default defineAppConfig({
       }
     },
 
+    // Every field reserves one line under the control; help and error render inside it, so validation never shifts the form
+    formField: {
+      slots: {
+        root: 'relative pb-4.5',
+        container: 'static',
+        error: 'absolute inset-x-0 bottom-0 mt-0 truncate text-xs leading-4',
+        help: 'absolute inset-x-0 bottom-0 mt-0 truncate text-xs leading-4'
+      }
+    },
+
     input: {
       slots: {
         base: 'rounded-xl'

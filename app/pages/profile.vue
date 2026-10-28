@@ -12,7 +12,7 @@
     <UEmpty
       icon="icon:waypoints"
       title="Knowledge graph"
-      description="Home address, the people you travel with, and their hard rules and preferences for stays, food and transport."
+      description="Home city, the people you travel with, and their hard rules and preferences for stays, food and transport."
       variant="outline"
       class="bg-default rounded-2xl"
     />

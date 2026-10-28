@@ -45,9 +45,9 @@
         </UBadge>
       </div>
 
-      <div class="grid sm:grid-cols-2 gap-5">
-        <UFormField label="Starting from" help="Your home address from your profile. Changing it here only affects this trip.">
-          <UInput v-model="origin" icon="icon:house" size="xl" class="w-full" />
+      <div class="grid sm:grid-cols-2 gap-x-5 gap-y-1">
+        <UFormField label="Starting from" help="From your profile; changes apply to this trip only">
+          <CitySelect v-model="origin" />
         </UFormField>
         <UFormField label="Destination">
           <UInput v-model="destination" size="xl" class="w-full" />
@@ -84,11 +84,21 @@
 import { ETripStatus } from '~~/shared/schemas/trips/TripStatus'
 import { EPreferenceDomain } from '~~/shared/schemas/knowledge-graph/PreferenceDomain'
 import { EPreferenceKind } from '~~/shared/schemas/knowledge-graph/PreferenceKind'
+import type { TCity } from '~~/shared/schemas/cities/CitySchema'
 
 const toast = useToast()
 const { openModal } = useModals()
 
-const origin = ref('Hoża 12, Warsaw')
+const origin = ref<TCity | undefined>({
+  id: 756135,
+  name: 'Warsaw',
+  region: 'Mazovia',
+  country: 'Poland',
+  countryCode: 'PL',
+  latitude: 52.22977,
+  longitude: 21.01178,
+  label: 'Warsaw, Mazovia, Poland'
+})
 const destination = ref('Lisbon')
 const domain = ref(EPreferenceDomain.TRANSPORT)
 const optIn = ref(true)

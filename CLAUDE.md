@@ -1,6 +1,6 @@
 ## Project Overview
 
-**Trip Planner** is a PoC (client test task) for an agent that plans trips in the background. A traveller describes a trip (starting point — defaults to their home address from the profile — destination, dates, who's going, WhatsApp number + opt-in), gets an immediate "I'll plan and come back — I won't book or charge anything" reply, can close the page, and receives a WhatsApp message (Twilio sandbox) with a link once the plan is ready or has failed. Nuxt 4 monorepo: SPA frontend (`app/`) on top of a Nuxt server (`server/`) that owns all business logic, talks to PostgreSQL via Drizzle ORM, runs the agent, and exposes a typed REST API consumed by the FE.
+**Trip Planner** is a PoC (client test task) for an agent that plans trips in the background. A traveller describes a trip (starting point — defaults to their home city from the profile — destination, dates, who's going, WhatsApp number + opt-in), gets an immediate "I'll plan and come back — I won't book or charge anything" reply, can close the page, and receives a WhatsApp message (Twilio sandbox) with a link once the plan is ready or has failed. Nuxt 4 monorepo: SPA frontend (`app/`) on top of a Nuxt server (`server/`) that owns all business logic, talks to PostgreSQL via Drizzle ORM, runs the agent, and exposes a typed REST API consumed by the FE.
 
 **Status:** boilerplate only. The domain (trip model, knowledge graph, agent, WhatsApp) is **planned** — the docs describe the conventions and the intended architecture. Don't assume a file exists because a doc names it as planned; check the tree.
 
@@ -17,7 +17,7 @@
 - **Vercel** for hosting, deployed by `.github/workflows/deploy.yml`
 - **pnpm** as the package manager
 
-Simple login/signup is planned (placeholder pages only; mechanism not decided) — until it lands there is no session. No Supabase Realtime/Storage. Nothing is ever booked or paid.
+Supabase Auth with email + password (no email confirmation in the PoC); our own `users` table holds the profile (full name, home city — a GeoNames place picked via `GET /api/cities`, backed by the Open-Meteo geocoding API), linked to `auth.users` by `sub_id`. No Supabase Realtime/Storage. Nothing is ever booked or paid.
 
 ## Repository Layout
 
@@ -42,8 +42,8 @@ Browser (app/) ──HTTP──▶ Nitro (server/api/) ──▶ Controllers ─
 
 Single source of truth per concern:
 - **Data writes and reads** — through `server/api/*` via Drizzle. The FE never talks to the database or Supabase directly
-- **Trip** — origin (required; defaults to the traveller's home address), destination, dates, status (`planning | ready | failed`), ordered days, items (`stay | place | transport`, name, time, why chosen, source of fact, status `planned`; transport items also carry from/to and arrival time), conversation messages. The plan the agent writes and the edits the traveller makes both live on the trip
-- **Knowledge graph** — separate from the trip: traveller (incl. home address) + companions, preferences and hard constraints, each with a subject (person or party), domain (`stay | food | transport`) and value
+- **Trip** — origin (required; a city; defaults to the traveller's home city), destination, dates, status (`planning | ready | failed`), ordered days, items (`stay | place | transport`, name, time, why chosen, source of fact, status `planned`; transport items also carry from/to and arrival time), conversation messages. The plan the agent writes and the edits the traveller makes both live on the trip
+- **Knowledge graph** — separate from the trip: traveller (incl. home city) + companions, preferences and hard constraints, each with a subject (person or party), domain (`stay | food | transport`) and value
 - **Agent run** — started by the server, not tied to the HTTP request or the open page. Reads the knowledge graph and the trip as currently edited, searches the fixture catalogue through tools, writes the plan into the trip, sets the terminal status, then triggers the WhatsApp message
 
 ## Domain Rules

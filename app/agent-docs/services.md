@@ -56,7 +56,7 @@ Never add generic type params to `$fetch` (e.g., `$fetch<TTrip>(...)`). Nuxt aut
 
 ### No `useHttp`-style wrapper
 
-Don't reintroduce a wrapper composable around `$fetch`. There is no auth header to attach and base URL handling is unnecessary for same-origin `/api/*` calls. Direct `$fetch` keeps inference intact.
+Don't reintroduce a wrapper composable around `$fetch`. Auth travels in the Supabase session cookie (same-origin, sent automatically), so there is no header to attach, and base URL handling is unnecessary for same-origin `/api/*` calls. Direct `$fetch` keeps inference intact.
 
 ### Services don't orchestrate
 

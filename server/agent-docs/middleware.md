@@ -1,17 +1,19 @@
 # Middleware
 
-Server middleware would live in `server/middleware/`. **There is none in the PoC** — no auth, no login, no role guards. Don't add one without a plan that asks for it.
+Server middleware lives in `server/middleware/`. Nitro runs files in lexicographic order — prefix with `01.`, `02.`.
 
-## Why There Is None
+References: `server/middleware/01.auth.ts`, `server/constants/publicRoutes.ts`, `server/utils/authUtils.ts`
 
-- No user accounts: the traveller is identified by the trip they created, and a trip is reached by its random UUID (the link in the WhatsApp message)
-- Access checks are per-endpoint and data-shaped, not identity-shaped: load the trip by `tripId`, 404 if missing, and verify that every child id (day, item) belongs to that trip. That lives in the controller, not in middleware
-- No inbound webhooks: Twilio is used for outbound messages only
+## 01.auth.ts
 
-## If Middleware Is Ever Added
+- Runs for `/api/*` only, skipping the exact paths in `PUBLIC_ROUTES` (`/api/health`, `/api/auth/signup`)
+- Verifies the Supabase session cookie with `serverSupabaseClient(event).auth.getClaims()` (`resolveAuthSub`) — never decode JWTs by hand
+- Loads our `users` row by `sub_id` and sets `event.context.user`. No session, invalid token, or no `users` row → 401
+- Downstream code uses `event.context.user!` — the middleware guarantees it for non-public routes
 
-- Filename ordering matters — Nitro runs them in lexicographic order, so prefix with `01.`, `02.` for explicit sequencing
+## Rules
+
+- A new public endpoint goes into `PUBLIC_ROUTES` — nowhere else
 - Never put request-shape validation in middleware — that belongs in the route handler via `readValidatedBody` / `getValidatedQuery` / `getValidatedRouterParams`
-- Middleware runs on every request — keep it fast, no DB queries unless unavoidable, and cache anything it resolves on `event.context`
-- Scope it by path (`if (!event.path.startsWith('/api/...')) return`) so `/api/health` stays untouched
-- An inbound webhook (e.g. a future Twilio status callback) authenticates by verifying the provider's signature inside the handler, via that provider's service — not via middleware
+- Ownership is not middleware's job: controllers scope trip data by `event.context.user.id` and 404 on a trip that isn't the caller's
+- An inbound webhook (e.g. a future Twilio status callback) is a public route that authenticates by verifying the provider's signature inside the handler, via that provider's service

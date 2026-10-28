@@ -11,7 +11,7 @@
 - **Twilio** (WhatsApp sandbox) for the "plan is ready / failed" message, behind `server/services/twilio/` — planned
 - **pnpm** as the package manager
 
-No auth. No server middleware. No Supabase client on the server — Postgres only.
+Supabase Auth (email + password) via `@nuxtjs/supabase`; `server/middleware/01.auth.ts` verifies the session cookie and sets `event.context.user`. Data access is Postgres via Drizzle only — the Supabase client is used for auth, never `.from(...)`.
 
 ## Development Patterns
 
@@ -33,7 +33,7 @@ controller → (repo | service | useDrizzle().transaction)
 ### Planned Domain
 
 - **Trip** — `trips` (origin, destination, start, end, status `planning | ready | failed`, WhatsApp number + opt-in), ordered `days`, `items` (kind `stay | place | transport`, name, time, transport from/to/arrival, why chosen, source of fact, status `planned`, note), conversation `messages`
-- **Knowledge graph** — separate tables, not columns on the trip: people (traveller + companions; traveller has a home address that seeds a new trip's origin), preferences and hard constraints (subject = person or party, domain `stay | food | transport`, value)
+- **Knowledge graph** — separate tables, not columns on the trip: people (traveller + companions; traveller has a home city (`users.home_city`) that seeds a new trip's origin), preferences and hard constraints (subject = person or party, domain `stay | food | transport`, value)
 - **Fixture catalogue** — a small set of stays and places the agent searches through tools. Never live provider APIs
 
 ### Agent Run (planned)
@@ -59,7 +59,7 @@ controller → (repo | service | useDrizzle().transaction)
 
 ### Access
 
-- No auth in the PoC: no session, no `event.context.user`, no middleware. A trip is addressed by its UUID — the id in the WhatsApp link is the only key, so ids are random UUIDs, never sequential
+- Auth: every `/api/*` route except `server/constants/publicRoutes.ts` needs a session; handlers read `event.context.user!`. Each trip belongs to a user — controllers scope every trip read/write by `userId` and 404 on someone else's trip. Signup is server-side (`POST /api/auth/signup`): create the auth user, insert `users`, delete the auth user if the insert fails
 - Every trip-scoped endpoint loads by `tripId` and returns 404 when it doesn't exist. Child ids (day, item) are always checked to belong to that trip
 
 ### Database

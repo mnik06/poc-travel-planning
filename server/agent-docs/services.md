@@ -1,6 +1,6 @@
 # Services
 
-Services wrap external providers (Twilio, Deep Agents + the model provider) behind small adapters. Provider-agnostic params, no business logic inside.
+Services wrap external providers (Twilio, Deep Agents + the model provider, Supabase Auth admin, geocoding) behind small adapters. Provider-agnostic params, no business logic inside.
 
 ## Folder Structure
 
@@ -50,7 +50,7 @@ export function useAgentService () {
 ## Rules
 
 - Services own the 3rd-party SDK / HTTP details. Consumers (controllers) never see the underlying API shape
-- Services accept and return plain typed objects, not framework objects (no H3 `event`, no Drizzle results)
+- Services accept and return plain typed objects, not framework objects (no H3 `event`, no Drizzle results). One exception: `supabase-auth-admin` takes the `event`, because `serverSupabaseServiceRole(event)` needs it — it still returns plain objects and maps provider errors (`email_exists` → 409)
 - Services are stateless. Read config via `useRuntimeConfig()` inside the factory
 - DB operations belong in repos, not services. The Drizzle schema is the one exception — it lives under `services/drizzle/` because it's "infrastructure config" rather than business logic
 - **The agent service never touches the DB.** Its tools (read knowledge graph, search catalogue, write plan) are built by the controller over repos and passed in. That keeps every fact the agent cites traceable to a repo read
@@ -58,3 +58,7 @@ export function useAgentService () {
 - No business logic — the Twilio service sends a message, but it does NOT decide whether the traveller opted in or what the text says. The agent service runs the agent, but the system prompt's rules (grounding, constraints vs preferences, no invented preferences) and the decision of `ready` vs `failed` belong to the controller
 - Never log prompts, model output, phone numbers or message bodies — log trip ids and provider ids/status codes only
 - If an inbound webhook is ever added, its signature verification belongs in the provider's service, not in the route handler
+
+## Geocoding
+
+`server/services/geocoding/geocoding.service.ts` wraps the Open-Meteo Geocoding API (GeoNames data, free, no key). `searchCities` returns `TCity` (`shared/schemas/cities/CitySchema.ts`) — populated places only, with a ready `label` ("Lisbon, Lisbon District, Portugal"). Exposed as public `GET /api/cities?query=` because signup needs it before a session exists. Store the whole `TCity` (jsonb) rather than just the name: the agent needs country and coordinates for transport.

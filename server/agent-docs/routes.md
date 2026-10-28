@@ -67,9 +67,9 @@ Response schemas live in `shared/schemas/<domain>/`. List fields explicitly — 
 
 An endpoint that starts an agent run (`POST /api/trips`, `replan`) returns as soon as the trip and the acknowledgement message are persisted. It never awaits the run.
 
-### No auth
+### Auth
 
-There is no auth middleware and no `event.context.user`. Don't add `requireAuth`-style helpers. Trip-scoped handlers pass `tripId` (and child ids) to the controller, which 404s on anything missing or not belonging to the trip.
+`01.auth.ts` sets `event.context.user` for every non-public route (see [Middleware](./middleware.md)). Handlers pass `event.context.user!.id` with `tripId` (and child ids) to the controller, which 404s on anything missing, not the caller's, or not belonging to the trip. Don't add `requireAuth`-style helpers.
 
 ### Imports
 

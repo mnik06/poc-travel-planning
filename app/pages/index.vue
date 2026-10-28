@@ -12,7 +12,7 @@
     <UEmpty
       icon="icon:map"
       title="Trip request form"
-      description="Starting point (defaults to your home address), destination, dates, who's going, WhatsApp number and opt-in."
+      description="Starting point (defaults to your home city), destination, dates, who's going, WhatsApp number and opt-in."
       variant="outline"
       class="bg-default rounded-2xl"
     />

@@ -39,7 +39,7 @@ page/component → composable → store → service
 
 - All data goes through `server/api/*` via `$fetch('/api/...')` inside a service. The FE has no database or Supabase client
 - **Never type `$fetch` manually** (e.g., `$fetch<TTrip>(...)`). Nuxt auto-generates types from server routes — manual typing overrides this and masks mismatches. Use `$fetch('/api/...')` without generics and let inference work
-- **Auth** — simple login/signup is planned; `login` / `signup` are placeholders on the `auth` layout. Until it lands there is no session and a trip is reached by its id in the URL (the WhatsApp link)
+- **Auth** — `@nuxtjs/supabase` owns the session (cookie). `useAuthStore()` signs in with `supabase.auth.signInWithPassword`, signs up through `POST /api/auth/signup` (server creates the auth user + `users` row) then signs in, and holds the current user from `GET /api/me`. Every page except `login`, `signup` and `ui-kit` redirects to `/login` without a session (`redirectOptions` in `nuxt.config.ts`); after login the user returns to the page they asked for, so the WhatsApp link still lands on the plan. `guest` middleware keeps signed-in users off the auth pages
 - **No realtime** — the agent runs in the background on the server. The plan page reads the trip on load; while `status === 'planning'` it refetches (e.g. `useIntervalFn`) until the status is `ready` or `failed`
 
 ### Error Handling
@@ -120,6 +120,7 @@ Detailed instructions for specific tasks — read these when you need to create 
 - Pass props in camelCase to custom components (`:tripId="id"`, not `:trip-id="id"`). Kebab-case only for native HTML attributes
 - Component size soft limit: ~200 lines. Decompose into child components in co-located `components/`
 - Check VueUse and Nuxt UI components/composables before creating custom solutions
+- Forms never shift on validation: every `UFormField` reserves one line under its control and renders help/error inside it (`formField` in `app.config.ts`). Wrap every control in `UFormField`, space fields with `gap-1` and nothing below them, keep help and error text to one short line (it truncates), and never render a validation message outside `UFormField`
 
 ## Verify Before Done
 

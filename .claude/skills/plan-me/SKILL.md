@@ -45,7 +45,7 @@ Never ask the user something these already answer:
 1. **The codebase** — current architecture, patterns, integration layers, what already exists.
 2. **Project guides** — `CLAUDE.md`, `app/CLAUDE.md` + `app/agent-docs/*`, `server/CLAUDE.md` + `server/agent-docs/*`, and the plans under `plans/`. There is no product spec: current shipped behavior is the product source of truth, and the guides set the conventions the plan must honor.
 3. **The shipped UI** — Nuxt UI, the theme (`app/app.config.ts`, `app/assets/styles/main.css`), the modals system, any shared components in `app/components/`, and the nearest existing screen under `app/pages/` (conversation page, plan page, knowledge-graph view) are the design for anything that exists. A Figma link or mockup, when the user supplies one, carries the intent for screens that do not exist yet; it never overrules a shipped surface.
-4. **Local stack** — `supabase/seed/local.sql` + README: the fixture traveller, companions, knowledge graph and catalogue the demo runs on. There are no logins (no auth in the PoC). Reference fixtures by name; never assume data the seed doesn't carry.
+4. **Local stack** — `supabase/seed/local.sql` + README: the fixture traveller, companions, knowledge graph and catalogue the demo runs on. Demo login: `olena@local.test` (password in the README; never inline it into a plan). Reference fixtures by name; never assume data the seed doesn't carry.
 5. **The client brief** — the PoC's product rules in `CLAUDE.md` (`## Domain Rules`): nothing booked or paid, grounded output, hard constraints remove / preferences rank, never invent preferences, edits feed the next run. A plan that bends one of them stops and asks.
 
 They inform the plan; they never override the user's stated intent. If they don't settle it, ask.
@@ -133,7 +133,7 @@ written into the plan as `### Screen layout` and, for anything observable, as `A
 Lay out the branches first, then resolve each. Mark ones already settled by recon so they're not re-litigated. Prioritize by blast radius:
 
 - **Data model** — tables, columns, constraints, Drizzle migration (generated via `pnpm db:migration:generate`), what the grain is, whether trip data or knowledge-graph data owns it, and what fixtures `supabase/seed/local.sql` needs.
-- **API surface** — `server/api/*` endpoints, Zod Req/Res schemas in `shared/schemas/<domain>/`, and what a caller must hold to use them (no auth — the trip id is the key).
+- **API surface** — `server/api/*` endpoints, Zod Req/Res schemas in `shared/schemas/<domain>/`, and what a caller must hold to use them (signed-in user; trip-scoped data is filtered by the owner, 404 otherwise).
 - **Low-level and shared modules** — anything other code will depend on; where the logic lives (FE vs server route vs background agent run vs Twilio service), and how the FE learns of a change (refetch / poll — there is no realtime).
 - **Agent surface** — which tools the agent gets, what each reads or writes, how every fact in its output is traced to a tool result or the trip, and what ends a run as `failed`.
 - **New libraries / new approaches** — anything not already in the stack, and why the stack can't do it.

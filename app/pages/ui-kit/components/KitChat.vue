@@ -7,7 +7,7 @@
 
     <div class="flex flex-col gap-3.5 p-6 rounded-2xl bg-default border border-default">
       <ChatBubble from="traveller">
-        Plan a trip from Hoża 12, Warsaw to Lisbon, 12 Nov 2026 to 15 Nov 2026, for Olena and Taras.
+        Plan a trip from Warsaw to Lisbon, 12 Nov 2026 to 15 Nov 2026, for Olena and Taras.
       </ChatBubble>
 
       <ChatBubble from="agent">

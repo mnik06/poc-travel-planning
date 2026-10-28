@@ -13,17 +13,6 @@ app/pages/{page-name}/
 └── components/                 # Page-scoped components (auto-imported)
 ```
 
-Routes (placeholders today):
-- `index` (`app/pages/index.vue`) — plan a trip: starting point, destination, dates, who's going, WhatsApp opt-in
-- `trips` (`app/pages/trips/index.vue`) — all trips with status
-- `trips/[tripId].vue` — trip shell: header + tab bar (`UNavigationMenu`) + `<NuxtPage />`. Tabs are child routes so links can target one:
-  - `trips-tripId` (`[tripId]/index.vue`) — redirects to the right tab (planning → conversation, ready/failed → plan)
-  - `trips-tripId-conversation` (`[tripId]/conversation.vue`)
-  - `trips-tripId-plan` (`[tripId]/plan.vue`) — the WhatsApp link opens this
-- `profile` (`app/pages/profile.vue`) — home address, companions, knowledge graph
-- `login`, `signup` — `auth` layout (`app/layouts/Auth.vue`, no nav)
-- `ui-kit` — component reference, not in the nav
-
 Co-located files are auto-imported (see [.config/auto-imports/](../../.config/auto-imports/)). The pages scanner ignores `components/` and `composables/` folders (`.config/pages/`), so they never become routes.
 
 ## Routing
@@ -38,10 +27,6 @@ Co-located files are auto-imported (see [.config/auto-imports/](../../.config/au
 
 - Default layout in `app/layouts/Default.vue` (header + `<Modals />` host). A page opts into another via `definePageMeta({ layout: '...' })`
 - `<UApp>` in `app/app.vue` wraps everything — required for toasts, tooltips and overlays
-
-## Route Protection
-
-None yet. Simple login/signup is planned (pages are placeholders); route guards land with it. Until then a trip is reachable by anyone holding its id.
 
 ## Pages Orchestrate Features
 

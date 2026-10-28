@@ -8,7 +8,6 @@ import * as schema from '~~/server/services/drizzle/schema'
 
 type TSchema = typeof schema
 
-// eslint-disable-next-line @typescript-eslint/no-generated-empty-object-type -- schema is empty until the first table lands
 export type TDrizzle = PgDatabase<NodePgQueryResultHKT, TSchema, ExtractTablesWithRelations<TSchema>>
 
 type TDrizzleClient = ReturnType<typeof drizzle<TSchema>>

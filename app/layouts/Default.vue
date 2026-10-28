@@ -15,6 +15,17 @@
             {{ link.label }}
           </NuxtLink>
         </nav>
+
+        <div v-if="authStore.user" class="flex items-center gap-2">
+          <span class="hidden sm:inline text-sm text-muted">{{ authStore.user.fullName }}</span>
+          <UButton
+            icon="icon:log-out"
+            color="neutral"
+            variant="ghost"
+            aria-label="Log out"
+            @click="authStore.signOut"
+          />
+        </div>
       </div>
     </header>
 
@@ -40,6 +51,13 @@ useHead({
 })
 
 const route = useRoute()
+const authStore = useAuthStore()
+const supabaseUser = useSupabaseUser()
+
+// A session without our `users` row (or a revoked one) can't use the API, so end it
+if (supabaseUser.value && !authStore.user) {
+  await authStore.fetchMe().catch(() => authStore.signOut())
+}
 
 // `/trips` and `/trips/:id` are sibling routes, so router active classes can't mark "Trips" on a trip page
 const links: INavLink[] = [

@@ -11,6 +11,15 @@ export default defineNuxtConfig({
     '@nuxt/eslint',
     '@nuxt/ui',
     '@pinia/nuxt',
+    ['@nuxtjs/supabase', {
+      // Every page needs a session except the auth pages and the component reference
+      redirectOptions: {
+        login: '/login',
+        callback: '/login',
+        exclude: ['/signup', '/ui-kit'],
+        saveRedirectToCookie: true
+      }
+    }],
     '@vueuse/nuxt'
   ],
 

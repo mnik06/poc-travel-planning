@@ -76,9 +76,9 @@ When delegating to another controller, accept the trade-off: the delegated contr
 - Never `z.coerce.string()` for internal DB types — breaks Drizzle insert typings
 - At API boundary (`shared/schemas/*ResSchema.ts`) serialize Date → ISO string via `.transform()` or explicit conversion in controller before `ResSchema.parse()`
 
-### No auth user
+### Ownership
 
-There is no `event.context.user` in the PoC. Controllers receive ids (`tripId`, `dayId`, `itemId`) from the route handler, load the trip, and 404 when it — or a child that must belong to it — is missing.
+Controllers receive the caller's `userId` plus ids (`tripId`, `dayId`, `itemId`) from the route handler, load the trip scoped by owner, and 404 when it — or a child that must belong to it — is missing. Never return 403 for someone else's trip: a 404 doesn't confirm it exists.
 
 ### Don't reshape data unnecessarily
 

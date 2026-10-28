@@ -1,14 +1,16 @@
+import { usersRepo } from './users.repo'
+
 import type { TDrizzle } from '~~/server/utils/drizzle'
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- placeholder until the first repo lands
-export const buildRepos = (db: TDrizzle) => ({})
+export const buildRepos = (db: TDrizzle) => ({
+  usersRepo: usersRepo(db)
+})
 
-// eslint-disable-next-line @typescript-eslint/no-generated-empty-object-type -- empty until the first repo lands
 export type TRepos = ReturnType<typeof buildRepos>
 
 let cached: TRepos | undefined
 
-export const repos: TRepos = new Proxy({}, {
+export const repos: TRepos = new Proxy({} as TRepos, {
   get (_target, prop: string) {
     cached ??= buildRepos(useDrizzle())
 
