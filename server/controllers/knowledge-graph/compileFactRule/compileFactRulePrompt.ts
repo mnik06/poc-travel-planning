@@ -30,6 +30,7 @@ Condition JSON grammar:
 - Times are "HH:mm", local to the entry's city. Prices are EUR.
 ${scope.kind === EItemKind.TRANSPORT
   ? `- "arrives" is the clock time on the arrival day. An overnight arrival (arrivesNextDay true) at 00:30 is later than 23:00 the same day, so every test on "arrives" must also test "arrivesNextDay". "Arrive before 22:00" → {"all": [{"field": "arrivesNextDay", "op": "eq", "value": false}, {"field": "arrives", "op": "lt", "value": "22:00"}]}.
+- A region (Europe, the Schengen area, the Balkans) is the list of its country codes, tested with "in"/"nin" on fromCountry and toCountry. "No flights within Europe" → {"any": [{"field": "mode", "op": "neq", "value": "flight"}, {"field": "fromCountry", "op": "nin", "value": ["PL", "DE", ...every European code]}, {"field": "toCountry", "op": "nin", "value": [...the same codes]}]}.
 `
   : ''}
 ${isHard

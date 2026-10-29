@@ -20,6 +20,9 @@ export interface IRuleField {
 export const RULE_FIELDS: Record<EItemKind, Record<string, IRuleField>> = {
   [EItemKind.TRANSPORT]: {
     mode: { type: 'enum', values: Object.values(ETransportMode), label: 'mode', description: 'flight, train or bus' },
+    fromCountry: { type: 'string', label: 'from', description: 'departure country, ISO 3166-1 alpha-2 code, e.g. PL' },
+    toCountry: { type: 'string', label: 'to', description: 'arrival country, ISO 3166-1 alpha-2 code, e.g. DE' },
+    international: { type: 'boolean', label: 'international', description: 'departure and arrival are in different countries' },
     departs: { type: 'time', label: 'departs', description: 'local departure time, HH:mm' },
     arrives: { type: 'time', label: 'arrives', description: 'local arrival time, HH:mm, on the arrival day (see arrivesNextDay)' },
     arrivesNextDay: { type: 'boolean', label: 'arrives next day', description: 'arrival is after midnight of the departure day' },
