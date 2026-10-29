@@ -110,7 +110,13 @@ const plan = async ({ tripId, runId }: IPlanTripJob) => {
   if (!run || !trip || run.status === ERunStatus.SUCCEEDED || run.status === ERunStatus.FAILED) return
 
   const inputs = await loadRunInputs(trip)
-  const unverified = inputs.facts.unenforceable.map(fact => ({ id: fact.id, kind: fact.kind, value: fact.value }))
+  const unverified = inputs.facts.unenforceable.map(fact => ({
+    id: fact.id,
+    kind: fact.kind,
+    value: fact.value,
+    domain: fact.domain,
+    subjectName: inputs.facts.subjectName(fact)
+  }))
   const started = await startOrResume(run, unverified)
   if (!started) return
 

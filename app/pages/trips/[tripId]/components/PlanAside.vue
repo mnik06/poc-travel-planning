@@ -2,77 +2,6 @@
   <aside aria-label="How this plan was made" class="flex flex-col gap-6 min-w-0">
     <section class="flex flex-col gap-3 p-5 rounded-2xl bg-default border border-default">
       <h2 class="font-display font-bold text-xl text-highlighted">
-        Rules applied
-      </h2>
-      <p class="text-sm text-muted">
-        Options that break a rule are removed before ranking.
-      </p>
-
-      <div v-for="rule in rules" :key="rule.id" class="flex flex-col gap-0.5 p-3 rounded-xl bg-ember-100 border border-ember-200">
-        <div class="font-semibold text-highlighted break-words">
-          {{ rule.value }}
-        </div>
-        <div class="text-[13px] text-ember-800">
-          {{ rule.subjectName }}, {{ DOMAIN_LABELS[rule.domain] }}
-        </div>
-        <PlanRemovedOptions :names="rule.names" />
-      </div>
-      <p v-if="!rules.length" class="text-sm">
-        No rule removed an option for this plan.
-      </p>
-
-      <template v-if="trip.unverifiedFacts.length">
-        <h3 class="font-semibold text-highlighted">
-          Judged by the planner
-        </h3>
-        <p class="text-sm text-muted">
-          Code can't check these against the catalogue, so the planner judged them from each option's description.
-        </p>
-        <ul class="flex flex-col gap-1 text-sm list-disc pl-5">
-          <li v-for="fact in trip.unverifiedFacts" :key="fact.id" class="break-words">
-            {{ fact.value }}
-          </li>
-        </ul>
-      </template>
-    </section>
-
-    <section class="flex flex-col gap-3 p-5 rounded-2xl bg-default border border-default">
-      <h2 class="font-display font-bold text-xl text-highlighted">
-        Preferences used
-      </h2>
-      <p class="text-sm text-muted">
-        Preferences change the order, never what's allowed.
-      </p>
-
-      <div
-        v-for="preference in preferences"
-        :key="preference.id"
-        class="flex flex-col gap-0.5 p-3 rounded-xl bg-primary-50 border border-dashed border-primary-300"
-      >
-        <div class="font-semibold text-highlighted break-words">
-          {{ preference.value }}
-        </div>
-        <div class="text-[13px] text-primary-800">
-          {{ preference.subjectName }}, {{ DOMAIN_LABELS[preference.domain] }}
-        </div>
-        <div class="text-sm break-words">
-          Cited by {{ formatNames(preference.names) }}.
-        </div>
-        <div v-if="!preference.checkedByCode" class="text-[13px] text-muted">
-          The planner's judgement, not checked by code.
-        </div>
-      </div>
-      <p v-if="!preferences.length" class="text-sm">
-        No item in this plan cites a stored preference.
-      </p>
-
-      <ULink :to="{ name: 'profile' }" class="text-sm font-semibold text-primary self-start">
-        See your profile
-      </ULink>
-    </section>
-
-    <section class="flex flex-col gap-3 p-5 rounded-2xl bg-default border border-default">
-      <h2 class="font-display font-bold text-xl text-highlighted">
         Where the facts come from
       </h2>
       <p class="text-sm text-muted">
@@ -85,6 +14,77 @@
           {{ ITEM_KIND_LABELS[kind] }}
         </span>
       </div>
+    </section>
+
+    <section class="flex flex-col gap-3 p-5 rounded-2xl bg-default border border-default">
+      <h2 class="font-display font-bold text-xl text-highlighted">
+        Rules applied
+      </h2>
+      <p class="text-sm text-muted">
+        Options that break a rule are removed before ranking.
+      </p>
+
+      <PlanFactCard
+        v-for="rule in rules"
+        :key="rule.id"
+        :kind="EPreferenceKind.HARD_CONSTRAINT"
+        :value="rule.value"
+        :subjectName="rule.subjectName"
+        :domain="rule.domain"
+      >
+        <PlanRemovedOptions :names="rule.names" />
+      </PlanFactCard>
+      <PlanFactCard
+        v-for="fact in unverifiedRules"
+        :key="fact.id"
+        :kind="fact.kind"
+        :value="fact.value"
+        :subjectName="fact.subjectName"
+        :domain="fact.domain"
+        notGuaranteed
+      />
+      <p v-if="!rules.length && !unverifiedRules.length" class="text-sm">
+        No rule removed an option for this plan.
+      </p>
+    </section>
+
+    <section class="flex flex-col gap-3 p-5 rounded-2xl bg-default border border-default">
+      <h2 class="font-display font-bold text-xl text-highlighted">
+        Preferences used
+      </h2>
+      <p class="text-sm text-muted">
+        Preferences change the order, never what's allowed.
+      </p>
+
+      <PlanFactCard
+        v-for="preference in preferences"
+        :key="preference.id"
+        :kind="EPreferenceKind.PREFERENCE"
+        :value="preference.value"
+        :subjectName="preference.subjectName"
+        :domain="preference.domain"
+        :notGuaranteed="!preference.checkedByCode"
+      >
+        <div class="text-sm break-words">
+          Cited by {{ formatNames(preference.names) }}.
+        </div>
+      </PlanFactCard>
+      <PlanFactCard
+        v-for="fact in unverifiedPreferences"
+        :key="fact.id"
+        :kind="fact.kind"
+        :value="fact.value"
+        :subjectName="fact.subjectName"
+        :domain="fact.domain"
+        notGuaranteed
+      />
+      <p v-if="!preferences.length && !unverifiedPreferences.length" class="text-sm">
+        No item in this plan cites a stored preference.
+      </p>
+
+      <ULink :to="{ name: 'profile' }" class="text-sm font-semibold text-primary self-start">
+        See your profile
+      </ULink>
     </section>
   </aside>
 </template>
@@ -117,5 +117,13 @@ const preferences = computed(() => {
     ...group[0]!.fact,
     names: [...new Set(group.map(({ name }) => name))]
   }))
+})
+
+// Facts code can't check sit with their own kind; a preference an item already cites is listed above, not twice
+const unverifiedRules = computed(() => trip.unverifiedFacts.filter(fact => fact.kind === EPreferenceKind.HARD_CONSTRAINT))
+const unverifiedPreferences = computed(() => {
+  const cited = new Set(preferences.value.map(preference => preference.id))
+
+  return trip.unverifiedFacts.filter(fact => fact.kind === EPreferenceKind.PREFERENCE && !cited.has(fact.id))
 })
 </script>

@@ -46,6 +46,8 @@ Worked example, "Direct flights" (transport):
 - summary: "Prefers direct connections (0 stops)."
 - examplesJson: [{"fields": {"mode": "flight", "stops": 0}, "passes": true}, {"fields": {"mode": "flight", "stops": 1}, "passes": false}]`}
 
+The summary is shown to the traveller: plain everyday words, as a person would say it. Never use field names, tag values, codes or operators: "Removes food places that aren't vegan", not "Removes places without dietary tag vegan"; "Keeps trains and buses; removes flights between European countries", not "Removes flights where fromCountry in [PL, DE, …]". Name countries and regions, never their codes.
+
 examplesJson is 2–6 entries of kind "${scope.kind}"${scope.where ? ` matching ${JSON.stringify(scope.where)}` : ''}, written with the fields above, each with "passes": ${isHard ? 'true when the traveller would keep it, false when the rule must remove it' : 'true when it is what the traveller prefers, false otherwise'}. Decide "passes" from the traveller's text, not from your test: the examples are run through your test and any disagreement rejects the rule. Give at least one passing and one failing entry, and give every example a value for each field your test reads${scope.where ? ' and for the scope fields' : ''}.
 
 If the meaning needs information these fields don't hold (e.g. distance to the airport, star ratings, noise levels), set enforceable=false and say in the note which information is missing, e.g. "The catalogue has no distance to the airport for stays." Never approximate a meaning with an unrelated field.`

@@ -7,7 +7,7 @@ import { useAgentService } from '~~/server/services/agent/agent.service'
 import type { TCompiledFactRule } from '~~/server/types/knowledge-graph/CompiledFactRule'
 import { createUserError } from '~~/server/utils/errorUtils'
 import { collectLeaves, validateRule } from '~~/server/utils/rules/validateRule'
-import { DOMAIN_SCOPE } from '~~/shared/constants/ruleFields'
+import { DOMAIN_SCOPE, RULE_FIELDS } from '~~/shared/constants/ruleFields'
 import type { EPreferenceDomain } from '~~/shared/schemas/knowledge-graph/PreferenceDomain'
 import type { EPreferenceKind } from '~~/shared/schemas/knowledge-graph/PreferenceKind'
 import { RuleConditionSchema } from '~~/shared/schemas/knowledge-graph/RuleConditionSchema'
@@ -24,7 +24,7 @@ interface ICompileFactRuleArgs {
 const CompileOutputSchema = z.object({
   enforceable: z.boolean().describe('true when the text can be checked with the listed fields only'),
   testJson: z.string().nullable().describe('when enforceable: the test condition as JSON'),
-  summary: z.string().nullable().describe('when enforceable: one sentence saying what the rule does'),
+  summary: z.string().nullable().describe('when enforceable: one plain-language sentence for the traveller saying what the rule does'),
   examplesJson: z.string().nullable().describe('when enforceable: the worked examples as a JSON array'),
   note: z.string().nullable().describe('when not enforceable: which information the catalogue would need')
 })
@@ -37,6 +37,20 @@ const checkNextDayArrival = (rule: TRule) => {
 
   return fields.has('arrives') && !fields.has('arrivesNextDay')
     ? ['a test on arrives must also test arrivesNextDay, or an arrival after midnight passes as early']
+    : []
+}
+
+// The summary is shown as is, so vocabulary leaking from the rule ("dietary tag vegan", "gluten_free") goes back for a retry
+const checkSummaryWording = (summary: string, scope: TRule['scope']) => {
+  const leaked = [
+    // Only camelCase names: "stops" or "departs" are ordinary words in a good summary
+    ...Object.keys(RULE_FIELDS[scope.kind]).filter(name => /[A-Z]/.test(name) && summary.includes(name)),
+    ...(summary.match(/\b[a-z]+_[a-z_]+\b/g) ?? []),
+    ...(summary.match(/\btags?\b/gi) ?? [])
+  ]
+
+  return leaked.length
+    ? [`summary uses rule vocabulary (${[...new Set(leaked)].join(', ')}); say it in plain words for the traveller`]
     : []
 }
 
@@ -88,9 +102,10 @@ export const compileFactRule = async ({ kind, domain, value }: ICompileFactRuleA
     const { rule, errors } = parseTest(output.testJson, scope)
     // Examples are only meaningful against a valid test
     const checked = rule && errors.length === 0 ? checkExamples(rule, kind, output.examplesJson) : { examples: [], errors: [] }
-    const allErrors = [...errors, ...checked.errors, ...(output.summary?.trim() ? [] : ['summary is empty'])]
-    if (rule && allErrors.length === 0 && output.summary?.trim()) {
-      return { ruleStatus: ERuleStatus.COMPILED, rule, ruleSummary: output.summary.trim(), ruleNote: null }
+    const summary = output.summary?.trim()
+    const allErrors = [...errors, ...checked.errors, ...(summary ? checkSummaryWording(summary, scope) : ['summary is empty'])]
+    if (rule && allErrors.length === 0 && summary) {
+      return { ruleStatus: ERuleStatus.COMPILED, rule, ruleSummary: summary, ruleNote: null }
     }
 
     message = buildCompileFactRuleMessage(value, allErrors)

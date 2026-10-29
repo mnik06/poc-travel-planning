@@ -4,10 +4,10 @@
   </p>
   <div v-else class="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-[13px] text-muted">
     <UBadge color="neutral" variant="outline" size="sm">
-      Best effort
+      Not guaranteed
     </UBadge>
     <span class="min-w-0 break-words">
-      We can't check this one automatically, so it's less reliable. The planner will still do its best to follow it.
+      We can't check this one automatically, so the planner may not always follow it.
     </span>
   </div>
 </template>
