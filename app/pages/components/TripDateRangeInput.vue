@@ -22,6 +22,7 @@
         :minValue="minValue"
         :maxValue="maxValue"
         class="p-2"
+        @update:model-value="onPick"
       />
     </template>
   </UPopover>
@@ -66,10 +67,12 @@ watch(open, (isOpen) => {
   if (isOpen) range.value = start.value && end.value ? { start: parseDate(start.value), end: parseDate(end.value) } : null
 })
 
-watch(range, (value) => {
+// The calendar's own event, not a watch on `range`: opening the popover loads the saved dates into `range`,
+// and a watch would take that for a pick and close the popover straight away
+function onPick (value: IRange | null | undefined) {
   if (!value?.start || !value.end) return
   start.value = value.start.toString()
   end.value = value.end.toString()
   open.value = false
-})
+}
 </script>
