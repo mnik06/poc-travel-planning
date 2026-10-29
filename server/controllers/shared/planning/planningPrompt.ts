@@ -28,8 +28,10 @@ Grounding:
   - When a result says nothing either way, treat it as not meeting the fact.
 - With no matching preference, why starts with "No stored preference applied" and gives the plain reason (the trip notes may be quoted).
 - Trip notes shape order and pace; they never add an item or a rule.
+- When a search note says all_excluded, the catalogue has options and a hard constraint removed them: say so (gap reason all_excluded, unmet reason excluded_by_rule, and in why). Never write that the catalogue has none.
+- Follow every wish in the trip and day notes you can with search results. Any wish the plan doesn't follow, fully or in part, goes in unmetRequests in the traveller's own words with the reason — never drop one silently. One entry per wish, quoting only that wish's words ("visit Sintra", not the whole sentence), so each gets its own reason.
 - An item the traveller removed stays out unless there is a strong reason; then set readdsRemoved and say why.
-- Keep day titles and notes the traveller set; only suggest titles for days without one.
+- Keep day titles and notes the traveller set (titleSetByTraveller). Give every other day a title that fits this plan; a title from an earlier plan is replaced, so never reuse one that no longer matches.
 
 If save_plan rejects the plan, fix every listed point and save again — you have two corrections. Fix by swapping in another search result or stating a gap; never repeat a ref you already used for a stay or place. After "Plan saved", stop.`
 

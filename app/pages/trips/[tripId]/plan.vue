@@ -5,9 +5,24 @@
 
     <PlanStateBlock :trip="trip" />
 
-    <div v-if="trip.planRun" class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] items-start">
-      <div class="flex flex-col gap-10 min-w-0">
-        <ul v-if="tripGaps.length" class="flex flex-col gap-2" aria-label="Missing from the whole trip">
+    <div v-if="trip.planRun" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] items-start">
+      <div class="flex flex-col gap-6 min-w-0">
+        <section
+          v-if="trip.planRun.unmetRequests.length"
+          aria-label="Notes the plan doesn't follow"
+          class="flex flex-col gap-2 px-4 py-3 rounded-xl border border-dashed border-ember-300 bg-default"
+        >
+          <h2 class="font-semibold text-highlighted">
+            From your notes, not in this plan
+          </h2>
+          <ul class="flex flex-col gap-1.5">
+            <li v-for="unmet in trip.planRun.unmetRequests" :key="unmet.request">
+              <MissingFact>“{{ unmet.request }}”: {{ UNMET_REASON_LABELS[unmet.reason] }}</MissingFact>
+            </li>
+          </ul>
+        </section>
+
+        <ul v-if="tripGaps.length" class="flex flex-col gap-6" aria-label="Missing from the whole trip">
           <li
             v-for="(gap, index) in tripGaps"
             :key="index"

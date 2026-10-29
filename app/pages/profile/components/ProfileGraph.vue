@@ -12,9 +12,6 @@
         v-for="row in rows"
         :key="row.id"
         :row="row"
-        :editingFactId="editingFactId"
-        :factSaving="factSaving"
-        @editFact="edit"
         @removeFact="confirmRemoveFact"
         @removePerson="confirmRemoveCompanion(row)"
       />
@@ -25,7 +22,6 @@
 </template>
 
 <script lang="ts" setup>
-const { rows, editingFactId, factSaving } = storeToRefs(useProfileStore())
-const { edit } = useFactForm()
+const { rows } = storeToRefs(useProfileStore())
 const { confirmRemoveFact, confirmRemoveCompanion } = useProfileRemovals()
 </script>

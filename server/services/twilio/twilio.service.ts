@@ -31,9 +31,9 @@ const toRef = (error: unknown) => {
 }
 
 export const useTwilioService = () => {
-  const { twilioAccountSid, twilioAuthToken, twilioWhatsAppFrom } = useRuntimeConfig()
+  const { twilioAccountSid, twilioAuthToken, twilioWhatsappFrom } = useRuntimeConfig()
 
-  const isConfigured = () => Boolean(twilioAccountSid && twilioAuthToken && twilioWhatsAppFrom)
+  const isConfigured = () => Boolean(twilioAccountSid && twilioAuthToken && twilioWhatsappFrom)
 
   // Never retried: a timeout may still have been delivered, and sandbox rejections stay until the traveller acts
   const sendWhatsAppMessage = async ({ to, body }: ISendWhatsAppMessageInput) => {
@@ -43,7 +43,7 @@ export const useTwilioService = () => {
         Authorization: `Basic ${Buffer.from(`${twilioAccountSid}:${twilioAuthToken}`).toString('base64')}`,
         'Content-Type': 'application/x-www-form-urlencoded'
       },
-      body: new URLSearchParams({ From: `whatsapp:${twilioWhatsAppFrom}`, To: `whatsapp:${to}`, Body: body }),
+      body: new URLSearchParams({ From: `whatsapp:${twilioWhatsappFrom}`, To: `whatsapp:${to}`, Body: body }),
       timeout: SEND_TIMEOUT_MS,
       retry: false
     }).catch((error: unknown) => {

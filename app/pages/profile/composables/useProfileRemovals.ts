@@ -28,7 +28,6 @@ export function useProfileRemovals () {
       return
     }
 
-    if (profileStore.editingFactId === fact.id) profileStore.stopEdit()
     await refresh()
   }
 

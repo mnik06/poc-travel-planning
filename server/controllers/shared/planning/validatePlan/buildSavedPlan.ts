@@ -2,6 +2,7 @@ import type { IPlacedItem, IPlanContext } from './planContext'
 import { isInbound, isOutbound } from './planContext'
 
 import type { TRunExclusion } from '~~/shared/schemas/trips/RunExclusionSchema'
+import type { TUnmetRequest } from '~~/shared/schemas/trips/UnmetRequestSchema'
 import type { TSavedPlan } from '~~/server/types/trips/SavedPlan'
 import { EGapReason } from '~~/shared/schemas/trips/GapReason'
 
@@ -12,11 +13,16 @@ const orderDay = (ctx: IPlanContext, items: IPlacedItem[]) => {
   return items.toSorted((a, b) => rank(a) - rank(b) || a.time.localeCompare(b.time))
 }
 
+interface ISavedPlanExtras {
+  titles: Map<string, string | null>
+  exclusions: TRunExclusion[]
+  unmetRequests: TUnmetRequest[]
+}
+
 export const buildSavedPlan = (
   ctx: IPlanContext,
   items: IPlacedItem[],
-  titles: Map<string, string | null>,
-  exclusions: TRunExclusion[]
+  { titles, exclusions, unmetRequests }: ISavedPlanExtras
 ): TSavedPlan => ({
   days: ctx.dates.map(date => ({
     date,
@@ -41,5 +47,6 @@ export const buildSavedPlan = (
       }]))
 
     return { kind: gap.kind, date: gap.date ?? null, reason: gap.reason, facts: [...removedByFact.values()] }
-  })
+  }),
+  unmetRequests
 })

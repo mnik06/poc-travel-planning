@@ -1,6 +1,5 @@
 import type { TCreateFactReq } from '~~/shared/schemas/knowledge-graph/CreateFactReqSchema'
 import type { TCreatePersonReq } from '~~/shared/schemas/knowledge-graph/CreatePersonReqSchema'
-import type { TUpdateFactReq } from '~~/shared/schemas/knowledge-graph/UpdateFactReqSchema'
 
 class KnowledgeGraphService {
   getKnowledgeGraph () {
@@ -18,10 +17,6 @@ class KnowledgeGraphService {
   // No client timeout: the rule step can take ~40 s
   createFact (body: TCreateFactReq) {
     return $fetch('/api/knowledge-graph/facts', { method: 'POST', body })
-  }
-
-  updateFact (factId: string, body: TUpdateFactReq) {
-    return $fetch(`/api/knowledge-graph/facts/${factId}`, { method: 'PATCH', body })
   }
 
   deleteFact (factId: string) {

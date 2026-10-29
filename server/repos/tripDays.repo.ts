@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull } from 'drizzle-orm'
+import { and, asc, eq } from 'drizzle-orm'
 
 import { tripDaysTable } from '~~/server/services/drizzle/schema'
 import type { ITripDaysRepo } from '~~/server/types/repos/ITripDaysRepo'
@@ -46,10 +46,10 @@ export const tripDaysRepo = (db: TDrizzle): ITripDaysRepo => ({
     return row ? TripDaySchema.parse(row) : undefined
   },
 
-  async fillTripDayTitle (dayId, title) {
+  async setPlannerDayTitle (dayId, title) {
     await db
       .update(tripDaysTable)
       .set({ title })
-      .where(and(eq(tripDaysTable.id, dayId), isNull(tripDaysTable.title), eq(tripDaysTable.titleSetByTraveller, false)))
+      .where(and(eq(tripDaysTable.id, dayId), eq(tripDaysTable.titleSetByTraveller, false)))
   }
 })

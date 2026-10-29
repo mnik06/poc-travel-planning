@@ -27,6 +27,11 @@ export function useDayEditor () {
     dayDraft.value?.removedItemIds.push(itemId)
   }
 
+  function restoreItem (itemId: string) {
+    if (!dayDraft.value) return
+    dayDraft.value.removedItemIds = dayDraft.value.removedItemIds.filter(id => id !== itemId)
+  }
+
   // Resolves to the server's field errors, for the form fields that caused them
   async function save (dayLabel: string): Promise<FormError[]> {
     const tripId = tripStore.trip?.id
@@ -57,5 +62,5 @@ export function useDayEditor () {
     }
   }
 
-  return { start, cancel, removeItem, save }
+  return { start, cancel, removeItem, restoreItem, save }
 }

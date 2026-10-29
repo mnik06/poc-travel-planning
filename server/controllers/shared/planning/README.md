@@ -35,7 +35,16 @@ worker (startPlanningWorker, in the web process) ◀─────────�
   (`toExclusions`, `toCitedFact`), so the plan's aside still reads right after a fact or companion is deleted.
 - **A traveller's note is never lost.** `finishRun` carries each live item's note to the first new item for the same
   catalogue entry, else appends it to that day's note as "Note on <name>: <note>" (`carryItemNotes`). Day titles the
-  traveller set (`titleSetByTraveller`) are never overwritten; `fillTripDayTitle` only fills empty ones.
+  traveller set (`titleSetByTraveller`) are never overwritten. Every other day's title belongs to the last plan:
+  `setPlannerDayTitle` replaces it each run, or clears it when the plan gives none, so a re-plan can't keep a title
+  that names things the new plan dropped.
+- **"Not in the catalogue" is checked, not trusted.** `correctReasons` rewrites a `none_in_catalogue` gap to
+  `all_excluded` when every relevant candidate (trip legs on the first/last day, day-trip legs between, every stay or
+  place) exists but was excluded, and a `not_in_catalogue` wish to `excluded_by_rule` when it names a city whose legs
+  a rule removed. Only towards "a rule did it": code can't tell whether a kept option would have fitted.
+- **A wish in the notes is followed or reported.** `unmetRequests` lists what the plan doesn't follow, in the
+  traveller's words (`checkUnmetRequests` drops any that don't quote the trip or day notes). It lives in `draftPlan`,
+  so `getTrip` reads it from the plan's run. A misquote has no fix, so it never blocks a salvage.
 - **A rejected plan is corrected, not fatal.** `save_plan` returns every error to the agent for
   `MAX_PLAN_REJECTIONS - 1` corrections. On the last try — or when the agent stops after a rejection without saving
   (`salvageLastAttempt`) — code salvages that attempt instead: every item with an issue is left out and each missing
@@ -97,7 +106,7 @@ agent that ignores the abort signal can't touch a settled run.
 | Symptom | Where it comes from |
 |---|---|
 | `Planning couldn't start` right after a request | `sendPlanTripJob` threw or returned no id (`enqueuePlanRun`) |
-| `Planning took too long` | deadline in `runWithDeadline`; the race returns even if a layer ignores the abort signal |
+| `Planning took too long` | deadline in `runWithDeadline` with no saved draft and nothing to salvage; the race returns even if a layer ignores the abort signal. A draft saved before the deadline is still written and the run ends `ready` — the agent's closing turn after `save_plan` is not worth failing a valid plan |
 | `None of the options the planner picked passed our checks…` | the last rejected plan salvaged to zero items, or the checks didn't settle (`salvagePlan`); `onRejectedOut` aborts the agent |
 | A `ready` plan with "the planner couldn't fit one" gaps | salvaged: the agent ran out of corrections (or stopped after a rejection) and code left out what failed |
 | `Planning stopped unexpectedly` | dead-letter worker: the process died twice mid-run, or pg-boss expired the job |

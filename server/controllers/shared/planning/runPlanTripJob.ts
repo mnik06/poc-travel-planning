@@ -152,18 +152,23 @@ const plan = async ({ tripId, runId }: IPlanTripJob) => {
     onRejectedOut: () => { controller.abort(new RunStop(RUN_FAILURE.nothingPlannable)) }
   })
 
-  await runWithDeadline(signal => useAgentService().runAgent({
+  // A deadline hit while the agent finishes its turn after save_plan still ends `ready`: the saved draft (or the
+  // salvageable last attempt) is the plan. Any other stop — e.g. nothing plannable — fails as before
+  const timedOut = await runWithDeadline(signal => useAgentService().runAgent({
     threadId: runId,
     message: buildPlanningMessage(trip, clock),
     systemPrompt: PLANNING_SYSTEM_PROMPT,
     tools,
     signal,
     resume: started.resume
-  }), remainingMs, controller)
+  }), remainingMs, controller).then(() => false, (error: unknown) => {
+    if (error instanceof RunStop && error.reason === RUN_FAILURE.timeout) return true
+    throw error
+  })
 
   let settled = await repos.tripRunsRepo.findTripRunById(runId)
   if (!settled?.draftPlan && await salvageLastAttempt()) settled = await repos.tripRunsRepo.findTripRunById(runId)
-  if (!settled?.draftPlan) throw new RunStop(RUN_FAILURE.noPlan)
+  if (!settled?.draftPlan) throw new RunStop(timedOut ? RUN_FAILURE.timeout : RUN_FAILURE.noPlan)
 
   const refs = settled.draftPlan.days.flatMap(day => day.items.map(item => item.ref))
   const [entries, days] = await Promise.all([

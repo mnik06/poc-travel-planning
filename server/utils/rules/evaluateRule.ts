@@ -8,7 +8,10 @@ import type { TRule } from '~~/shared/schemas/knowledge-graph/RuleSchema'
 // a check can never turn missing data into a pass — the final answer treats unknown as a fail (fail closed)
 type TTruth = boolean | null
 
-const ruleSubject = (entry: TCatalogueEntry): Record<string, unknown> => {
+// Only what a rule can read: a catalogue entry, or a compiler example checked at save time
+export type TRuleSubjectEntry = Pick<TCatalogueEntry, 'kind' | 'priceAmount'> & { attributes: Record<string, unknown> }
+
+const ruleSubject = (entry: TRuleSubjectEntry): Record<string, unknown> => {
   const fields = RULE_FIELDS[entry.kind]
   const source: Record<string, unknown> = { ...entry.attributes, priceAmount: entry.priceAmount }
 
@@ -67,11 +70,11 @@ const evaluateCondition = (condition: TRuleCondition, subject: Record<string, un
   return compare(actual, condition.op, condition.value)
 }
 
-export const isRuleInScope = (rule: TRule, entry: TCatalogueEntry) => rule.scope.kind === entry.kind &&
+export const isRuleInScope = (rule: TRule, entry: TRuleSubjectEntry) => rule.scope.kind === entry.kind &&
   (!rule.scope.where || evaluateCondition(rule.scope.where, ruleSubject(entry)) === true)
 
 /**
  * The only rule evaluator. `true` when the entry passes the rule's test; an entry out of the rule's scope is never
  * passed here — check `isRuleInScope` first. A missing tested field fails.
  */
-export const evaluateRule = (rule: TRule, entry: TCatalogueEntry) => evaluateCondition(rule.test, ruleSubject(entry)) === true
+export const evaluateRule = (rule: TRule, entry: TRuleSubjectEntry) => evaluateCondition(rule.test, ruleSubject(entry)) === true

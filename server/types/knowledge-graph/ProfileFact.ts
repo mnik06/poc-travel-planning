@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { EPreferenceDomain } from '~~/shared/schemas/knowledge-graph/PreferenceDomain'
 import { EPreferenceKind } from '~~/shared/schemas/knowledge-graph/PreferenceKind'
+import { RuleExampleSchema } from '~~/shared/schemas/knowledge-graph/RuleExampleSchema'
 import { RuleSchema } from '~~/shared/schemas/knowledge-graph/RuleSchema'
 import { ERuleStatus } from '~~/shared/schemas/knowledge-graph/RuleStatus'
 
@@ -16,6 +17,7 @@ export const ProfileFactSchema = z.object({
   rule: RuleSchema.nullable(),
   ruleSummary: z.string().nullable(),
   ruleNote: z.string().nullable(),
+  ruleExamples: z.array(RuleExampleSchema).nullable(),
   createdAt: z.date(),
   updatedAt: z.date()
 })

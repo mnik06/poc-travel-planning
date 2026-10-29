@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { checkExamples } from './checkRuleExamples'
 import { buildCompileFactRuleMessage, buildCompileFactRuleSystemPrompt } from './compileFactRulePrompt'
 
 import { useAgentService } from '~~/server/services/agent/agent.service'
@@ -10,6 +11,7 @@ import { DOMAIN_SCOPE } from '~~/shared/constants/ruleFields'
 import type { EPreferenceDomain } from '~~/shared/schemas/knowledge-graph/PreferenceDomain'
 import type { EPreferenceKind } from '~~/shared/schemas/knowledge-graph/PreferenceKind'
 import { RuleConditionSchema } from '~~/shared/schemas/knowledge-graph/RuleConditionSchema'
+import type { TRuleExample } from '~~/shared/schemas/knowledge-graph/RuleExampleSchema'
 import type { TRule } from '~~/shared/schemas/knowledge-graph/RuleSchema'
 import { ERuleStatus } from '~~/shared/schemas/knowledge-graph/RuleStatus'
 
@@ -24,16 +26,31 @@ const CompileOutputSchema = z.object({
   enforceable: z.boolean().describe('true when the text can be checked with the listed fields only'),
   testJson: z.string().nullable().describe('when enforceable: the test condition as JSON'),
   summary: z.string().nullable().describe('when enforceable: one sentence saying what the rule does'),
+  examplesJson: z.string().nullable().describe('when enforceable: the worked examples as a JSON array'),
   note: z.string().nullable().describe('when not enforceable: which information the catalogue would need')
 })
 
+const testedFields = (rule: TRule) => new Set(collectLeaves(rule.test, 'test').map(({ leaf }) => (leaf as { field?: string }).field))
+
 // `arrives` is a clock time, so "arrives < 22:00" alone keeps a flight landing at 00:23 the next day
 const checkNextDayArrival = (rule: TRule) => {
-  const fields = new Set(collectLeaves(rule.test, 'test').map(({ leaf }) => (leaf as { field?: string }).field))
+  const fields = testedFields(rule)
 
   return fields.has('arrives') && !fields.has('arrivesNextDay')
     ? ['a test on arrives must also test arrivesNextDay, or an arrival after midnight passes as early']
     : []
+}
+
+// The model fills in fields the test never reads (area, tags on a price rule); the profile shows only what decides
+// the outcome, and examples that become identical once trimmed are shown once
+const trimExamples = (rule: TRule, examples: TRuleExample[]) => {
+  const fields = testedFields(rule)
+  const trimmed = examples.map(example => ({
+    ...example,
+    fields: Object.fromEntries(Object.entries(example.fields).filter(([name]) => fields.has(name)))
+  }))
+
+  return trimmed.filter((example, i) => trimmed.findIndex(other => JSON.stringify(other) === JSON.stringify(example)) === i)
 }
 
 const parseTest = (testJson: string | null, scope: TRule['scope']): { rule?: TRule; errors: string[] } => {
@@ -77,16 +94,26 @@ export const compileFactRule = async ({ kind, domain, value }: ICompileFactRuleA
         ruleStatus: ERuleStatus.UNENFORCEABLE,
         rule: null,
         ruleSummary: null,
-        ruleNote: output.note?.trim() || 'The catalogue has no information to check this.'
+        ruleNote: output.note?.trim() || 'The catalogue has no information to check this.',
+        ruleExamples: null
       }
     }
 
     const { rule, errors } = parseTest(output.testJson, scope)
-    if (rule && errors.length === 0 && output.summary?.trim()) {
-      return { ruleStatus: ERuleStatus.COMPILED, rule, ruleSummary: output.summary.trim(), ruleNote: null }
+    // Examples are only meaningful against a valid test
+    const checked = rule && errors.length === 0 ? checkExamples(rule, kind, output.examplesJson) : { examples: [], errors: [] }
+    const allErrors = [...errors, ...checked.errors, ...(output.summary?.trim() ? [] : ['summary is empty'])]
+    if (rule && allErrors.length === 0 && output.summary?.trim()) {
+      return {
+        ruleStatus: ERuleStatus.COMPILED,
+        rule,
+        ruleSummary: output.summary.trim(),
+        ruleNote: null,
+        ruleExamples: trimExamples(rule, checked.examples)
+      }
     }
 
-    message = buildCompileFactRuleMessage(value, [...errors, ...(output.summary?.trim() ? [] : ['summary is empty'])])
+    message = buildCompileFactRuleMessage(value, allErrors)
   }
 
   throw createUserError({ statusCode: 502, message: 'We couldn\'t turn this into a rule, so it wasn\'t saved. Try rephrasing it.' })

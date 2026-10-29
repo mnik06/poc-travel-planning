@@ -1,6 +1,6 @@
 # Trip Planner
 
-PoC: a traveller asks an agent to plan a trip, closes the page, and gets a WhatsApp message with a link when the plan is ready (or has failed). Nothing is booked or paid. See `CLAUDE.md` for the architecture.
+PoC: a traveller asks an agent to plan a trip, closes the page, and gets a WhatsApp message with a link when the plan is ready (or has failed). Nothing is booked or paid. Architecture overview, the run's sequence, how each guarantee is enforced and why this stack: [`docs/architecture.md`](docs/architecture.md). Layer rules: `CLAUDE.md`.
 
 ## Local development
 

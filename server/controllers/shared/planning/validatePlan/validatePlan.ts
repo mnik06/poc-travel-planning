@@ -2,6 +2,8 @@ import type { IRunFacts } from '../factRules'
 import type { TPlanningClock } from '../planTime'
 
 import { buildSavedPlan } from './buildSavedPlan'
+import { checkUnmetRequests } from './checkUnmetRequests'
+import { correctReasons } from './correctReasons'
 import { placeItems } from './placeItems'
 import type { IPlanContext } from './planContext'
 import { checkPlanRules } from './planRules'
@@ -28,6 +30,7 @@ interface IValidatePlanArgs {
   removedRefs: Set<string>
   clock: TPlanningClock
   exclusions: TRunExclusion[]
+  travellerNotes: string[]
   // The agent's last chance: instead of rejecting, leave out what fails and state the rest as gaps
   salvage?: boolean
 }
@@ -46,12 +49,18 @@ export const validatePlan = ({ exclusions, salvage = false, ...args }: IValidate
   }
 
   const placed = placeItems(ctx)
-  const issues = [...placed.issues, ...checkPlanRules(ctx, placed.items)]
-  if (issues.length === 0) return { errors: [], plan: buildSavedPlan(ctx, placed.items, placed.titles, exclusions) }
+  const unmet = checkUnmetRequests(ctx)
+  const issues = [...placed.issues, ...unmet.issues, ...checkPlanRules(ctx, placed.items)]
+  const build = (planCtx: IPlanContext, items: typeof placed.items) => {
+    const corrected = correctReasons(planCtx, unmet.kept, exclusions)
+
+    return buildSavedPlan(corrected.ctx, items, { titles: placed.titles, exclusions, unmetRequests: corrected.unmetRequests })
+  }
+  if (issues.length === 0) return { errors: [], plan: build(ctx, placed.items) }
 
   const errors = [...new Set(issues.map(issue => issue.message))]
   const repaired = salvage ? salvagePlan(ctx, placed.items, issues) : undefined
   if (!repaired) return { errors }
 
-  return { errors, plan: buildSavedPlan(repaired.ctx, repaired.items, placed.titles, exclusions), salvaged: true }
+  return { errors, plan: build(repaired.ctx, repaired.items), salvaged: true }
 }

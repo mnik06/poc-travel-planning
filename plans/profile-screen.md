@@ -173,6 +173,9 @@ None. The knowledge-graph API is implemented (`plans/planning-core.md`). The FE 
 - **Schema messages that name the fix**: `CreateFactReqSchema.value` max → "Keep it under 300 characters", min → "Describe the rule or preference"; `CreatePersonReqSchema.name` max → "Keep the name under 100 characters" (AC-29)
 - **"Saved. New trips start from here."** is the home-city field's help line, so it doesn't shift the card; it clears when a different city is picked (AC-18)
 - **A fact code can't check reads "Best effort", not "Not checked"** (changes the AC-4/AC-9 copy) — the planner still applies such facts by reading each option, so "Not checked" wrongly suggested they're ignored. The card says "We can't check this one automatically, so it's less reliable. The planner will still do its best to follow it." The compiler's `ruleNote` names catalogue fields, so it stays in the API and is no longer shown (AC-4, AC-9)
+- **Facts can't be edited on the profile, only removed** (supersedes the edit criteria) — a changed fact is removed and added again. The card is the title with the remove button on its first line, then "Hard rule / Preference for …", then the read-back, all at full width. `PATCH /api/knowledge-graph/facts/:id` stays in the API, unused by the screen
+- **The read-back shows only "Read as: <summary>"** — the compiler's worked examples ("Prefers: … · Not preferred: …") read as noise on the card; they still run as the save-time self-check (AC-4)
+- **A party of three or more shows "<traveller's initial>+<companion count>"** (e.g. "M+3") on the Everyone node, since three letters overflow the avatar; two people still show "M+A"
 
 ## Verify
 

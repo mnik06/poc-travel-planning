@@ -3,14 +3,8 @@ import type { TKnowledgeGraphRes } from '~~/shared/schemas/knowledge-graph/Knowl
 import { EPersonRole } from '~~/shared/schemas/knowledge-graph/PersonRole'
 import { EPreferenceDomain } from '~~/shared/schemas/knowledge-graph/PreferenceDomain'
 import { EPreferenceKind } from '~~/shared/schemas/knowledge-graph/PreferenceKind'
-import type { TUpdateFactReq } from '~~/shared/schemas/knowledge-graph/UpdateFactReqSchema'
 
 type TPersonNode = Extract<TKnowledgeGraphNode, { type: 'person' }>
-
-interface IFactConfirmation {
-  verb: 'Added' | 'Saved'
-  fact: TFactRes
-}
 
 const PARTY_ID = 'party'
 
@@ -25,6 +19,13 @@ const initialsOf = (name: string) => {
   return letters.toUpperCase()
 }
 
+// Three letters overflow the avatar, so a bigger party shows the traveller's initial and the companion count
+const partyInitials = (firstNames: string[]) => {
+  const [first = '?', ...others] = firstNames.map(name => name[0]!.toUpperCase())
+
+  return others.length > 1 ? `${first}+${others.length}` : [first, ...others].join('+')
+}
+
 const listNames = (names: string[]) => names.length < 2
   ? names.join('')
   : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
@@ -34,14 +35,6 @@ const emptyDraft = (): TFactDraft => ({
   kind: EPreferenceKind.PREFERENCE,
   domain: EPreferenceDomain.STAY,
   value: ''
-})
-
-// Only what changed goes out, so the server re-checks the rule only when the text, area or type moved
-const toFactUpdate = (fact: TProfileFact, draft: TFactDraft): TUpdateFactReq => ({
-  ...(draft.subjectPersonId !== fact.subjectPersonId && { subjectPersonId: draft.subjectPersonId }),
-  ...(draft.kind !== fact.kind && { kind: draft.kind }),
-  ...(draft.domain !== fact.domain && { domain: draft.domain }),
-  ...(draft.value.trim() !== fact.value && { value: draft.value })
 })
 
 const buildRows = (graph: TKnowledgeGraphRes): IProfileRow[] => {
@@ -66,7 +59,7 @@ const buildRows = (graph: TKnowledgeGraphRes): IProfileRow[] => {
       tone: 'party',
       name: 'Everyone',
       role: companions.length ? listNames(firstNames) : 'Just you',
-      initials: firstNames.slice(0, 3).map(name => name[0]!.toUpperCase()).join('+'),
+      initials: partyInitials(firstNames),
       facts: factsOf(null)
     },
     ...(traveller
@@ -93,51 +86,23 @@ const buildRows = (graph: TKnowledgeGraphRes): IProfileRow[] => {
 export const useProfileStore = defineStore('profile', () => {
   const graph = ref<TKnowledgeGraphRes>()
   const draft = ref<TFactDraft>(emptyDraft())
-  const editingFactId = ref<string | null>(null)
-  // The "Add" form as typed before an edit started; it comes back on Save or Cancel
-  const addDraft = ref<TFactDraft | null>(null)
   const factSaving = ref(false)
-  const confirmation = ref<IFactConfirmation | null>(null)
+  // The fact just added, read back under the form
+  const confirmation = ref<TFactRes | null>(null)
 
   const rows = computed(() => graph.value ? buildRows(graph.value) : [])
-
-  const editingFact = computed(() => rows.value.flatMap(row => row.facts).find(fact => fact.id === editingFactId.value))
-
-  const factUpdate = computed(() => editingFact.value ? toFactUpdate(editingFact.value, draft.value) : null)
-
-  const hasUnsavedEdit = computed(() => Boolean(factUpdate.value && Object.keys(factUpdate.value).length))
 
   async function fetchGraph () {
     graph.value = await knowledgeGraphService.getKnowledgeGraph()
   }
 
-  function startEdit (fact: TProfileFact) {
-    if (!editingFactId.value) addDraft.value = { ...draft.value }
-    editingFactId.value = fact.id
-    draft.value = { subjectPersonId: fact.subjectPersonId, kind: fact.kind, domain: fact.domain, value: fact.value }
-    confirmation.value = null
-  }
-
-  function stopEdit () {
-    if (!editingFactId.value) return
-
-    editingFactId.value = null
-    draft.value = addDraft.value ?? emptyDraft()
-    addDraft.value = null
-  }
-
-  // A removed person can't stay selected in the form, and the fact being edited may have gone with them
+  // A removed person can't stay selected in the form
   function forgetPerson (personId: string) {
-    if (editingFact.value?.subjectPersonId === personId) stopEdit()
-    for (const form of [draft.value, addDraft.value]) {
-      if (form?.subjectPersonId === personId) form.subjectPersonId = null
-    }
+    if (draft.value.subjectPersonId === personId) draft.value.subjectPersonId = null
   }
 
   function reset () {
     graph.value = undefined
-    editingFactId.value = null
-    addDraft.value = null
     draft.value = emptyDraft()
     factSaving.value = false
     confirmation.value = null
@@ -146,16 +111,10 @@ export const useProfileStore = defineStore('profile', () => {
   return {
     graph,
     draft,
-    editingFactId,
     factSaving,
     confirmation,
     rows,
-    editingFact,
-    factUpdate,
-    hasUnsavedEdit,
     fetchGraph,
-    startEdit,
-    stopEdit,
     forgetPerson,
     reset
   }

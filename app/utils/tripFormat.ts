@@ -4,6 +4,7 @@ import { EPriceUnit } from '~~/shared/schemas/catalogue/PriceUnit'
 import { EPreferenceDomain } from '~~/shared/schemas/knowledge-graph/PreferenceDomain'
 import { EGapReason } from '~~/shared/schemas/trips/GapReason'
 import { EItemKind } from '~~/shared/schemas/trips/ItemKind'
+import { EUnmetReason } from '~~/shared/schemas/trips/UnmetReason'
 
 export const ITEM_KIND_LABELS: Record<EItemKind, string> = {
   [EItemKind.STAY]: 'Stay',
@@ -75,4 +76,10 @@ export const formatGap = (gap: TTripGapRes) => {
   if (!gap.facts.length) return `${kind}: nothing fits your rules`
 
   return `${kind}: nothing fits your rule${gap.facts.length > 1 ? 's' : ''} ${formatNames(gap.facts.map(fact => fact.value))}`
+}
+
+export const UNMET_REASON_LABELS: Record<EUnmetReason, string> = {
+  [EUnmetReason.NOT_IN_CATALOGUE]: 'there\'s no such option in our catalogue',
+  [EUnmetReason.EXCLUDED_BY_RULE]: 'your hard rules remove every option that fits',
+  [EUnmetReason.DOESNT_FIT]: 'no matching option fits the days, times or opening hours'
 }

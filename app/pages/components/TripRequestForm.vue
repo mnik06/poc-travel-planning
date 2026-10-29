@@ -14,18 +14,9 @@
       <CitySelect v-model="state.destination" icon="icon:map" />
     </UFormField>
 
-    <div class="grid grid-cols-2 gap-3">
-      <UFormField label="From" name="startDate">
-        <TripDateInput v-model="state.startDate" calendarLabel="Choose the start date on a calendar" />
-      </UFormField>
-      <UFormField label="To" name="endDate">
-        <TripDateInput
-          v-model="state.endDate"
-          :min="state.startDate || undefined"
-          calendarLabel="Choose the end date on a calendar"
-        />
-      </UFormField>
-    </div>
+    <UFormField label="Dates" name="dates" :errorPattern="/^(startDate|endDate)$/">
+      <TripDateRangeInput v-model:start="state.startDate" v-model:end="state.endDate" />
+    </UFormField>
 
     <TripRequestTravellers
       v-model="state.companionIds"
@@ -89,7 +80,11 @@ import type { TCreateTripReq } from '~~/shared/schemas/trips/CreateTripReqSchema
 
 const route = useRoute('index')
 // Typed by hand: inferring it from the template is circular (the submit button inside the form reads it)
-const form = useTemplateRef<{ errors: FormErrorWithId[]; setErrors: (errors: FormError[]) => void }>('form')
+const form = useTemplateRef<{
+  errors: FormErrorWithId[]
+  setErrors: (errors: FormError[]) => void
+  validate: (opts: { name: (keyof TCreateTripReq)[]; silent: boolean }) => Promise<unknown>
+}>('form')
 
 const fromTripId = computed(() => typeof route.query.from === 'string' ? route.query.from : undefined)
 const { state, companions, loading, loadError, submitting, load, submit } = useTripRequestForm(fromTripId)
@@ -104,6 +99,19 @@ const whatsappNumber = computed({
 const notes = computed({
   get: () => state.notes ?? '',
   set: (value: string) => { state.notes = value.trim() ? value : null }
+})
+
+// The range picker isn't a form input, so a picked range must clear (or raise) the date errors itself
+watch(() => [state.startDate, state.endDate], ([startDate, endDate]) => {
+  if (startDate && endDate) form.value?.validate({ name: ['startDate', 'endDate'], silent: true })
+})
+
+// The number's "required" error depends on the opt-in, which isn't the number's input, so it would otherwise stay
+// (and keep submit disabled) after opting out until the number field is blurred. Once shown, the toggle re-checks it both ways
+let numberErrorShown = false
+watch(() => state.whatsappOptIn, () => {
+  numberErrorShown ||= Boolean(form.value?.errors.some(error => error.name === 'whatsappNumber'))
+  if (numberErrorShown) form.value?.validate({ name: ['whatsappNumber'], silent: true })
 })
 
 async function onSubmit (event: FormSubmitEvent<TCreateTripReq>): Promise<void> {

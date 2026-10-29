@@ -44,7 +44,7 @@ useHead({ title: 'Profile' })
 const profileStore = useProfileStore()
 const { loading, loadError, load } = useProfileGraph()
 
-// The store outlives the page; a visit starts from storage, not from a half-finished edit
+// The store outlives the page; a visit starts from storage, not from a half-typed fact
 onMounted(() => {
   profileStore.reset()
   load()

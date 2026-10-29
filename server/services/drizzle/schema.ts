@@ -27,6 +27,7 @@ import type { TTransportDetails } from '~~/shared/schemas/trips/TransportDetails
 import type { TUnverifiedFact } from '~~/shared/schemas/trips/UnverifiedFactSchema'
 import type { TCity } from '~~/shared/schemas/cities/CitySchema'
 import type { TRule } from '~~/shared/schemas/knowledge-graph/RuleSchema'
+import type { TRuleExample } from '~~/shared/schemas/knowledge-graph/RuleExampleSchema'
 
 const createdAt = () => timestamp({ withTimezone: true }).notNull().defaultNow()
 
@@ -64,6 +65,7 @@ export const profileFactsTable = pgTable('profile_facts', {
   rule: jsonb().$type<TRule>(),
   ruleSummary: text(),
   ruleNote: text(),
+  ruleExamples: jsonb().$type<TRuleExample[]>(),
   createdAt: createdAt(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow()
 }, t => [

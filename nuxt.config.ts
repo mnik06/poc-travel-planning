@@ -73,7 +73,8 @@ export default defineNuxtConfig({
     // WhatsApp via Twilio; all three empty (local dev) means runs finish with the notification `skipped`
     twilioAccountSid: '',
     twilioAuthToken: '',
-    twilioWhatsAppFrom: '',
+    // "Whatsapp", not "WhatsApp": Nuxt maps camelCase to NUXT_TWILIO_WHATSAPP_FROM only with one word
+    twilioWhatsappFrom: '',
     public: {
       appUrl: 'http://localhost:3000'
     }

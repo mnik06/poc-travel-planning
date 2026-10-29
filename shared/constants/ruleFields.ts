@@ -10,6 +10,8 @@ export type TRuleFieldType = 'enum' | 'time' | 'boolean' | 'int' | 'number' | 's
 export interface IRuleField {
   type: TRuleFieldType
   values?: readonly string[]
+  // How an example value reads to the traveller, e.g. "departs 14:35"
+  label: string
   description: string
 }
 
@@ -17,25 +19,25 @@ export interface IRuleField {
 // and the evaluator reads exactly these fields off a catalogue entry
 export const RULE_FIELDS: Record<EItemKind, Record<string, IRuleField>> = {
   [EItemKind.TRANSPORT]: {
-    mode: { type: 'enum', values: Object.values(ETransportMode), description: 'flight, train or bus' },
-    departs: { type: 'time', description: 'local departure time, HH:mm' },
-    arrives: { type: 'time', description: 'local arrival time, HH:mm, on the arrival day (see arrivesNextDay)' },
-    arrivesNextDay: { type: 'boolean', description: 'arrival is after midnight of the departure day' },
-    stops: { type: 'int', description: 'number of stops; 0 = direct' },
-    priceAmount: { type: 'number', description: 'price per person in EUR' }
+    mode: { type: 'enum', values: Object.values(ETransportMode), label: 'mode', description: 'flight, train or bus' },
+    departs: { type: 'time', label: 'departs', description: 'local departure time, HH:mm' },
+    arrives: { type: 'time', label: 'arrives', description: 'local arrival time, HH:mm, on the arrival day (see arrivesNextDay)' },
+    arrivesNextDay: { type: 'boolean', label: 'arrives next day', description: 'arrival is after midnight of the departure day' },
+    stops: { type: 'int', label: 'stops', description: 'number of stops; 0 = direct' },
+    priceAmount: { type: 'number', label: 'price', description: 'price per person in EUR' }
   },
   [EItemKind.STAY]: {
-    area: { type: 'string', description: 'neighbourhood name' },
-    tags: { type: 'string[]', description: 'e.g. quiet, walkable, central, family, pool, nightlife, budget' },
-    priceAmount: { type: 'number', description: 'price per night in EUR' }
+    area: { type: 'string', label: 'area', description: 'neighbourhood name' },
+    tags: { type: 'string[]', label: 'tags', description: 'e.g. quiet, walkable, central, family, pool, nightlife, budget' },
+    priceAmount: { type: 'number', label: 'price', description: 'price per night in EUR' }
   },
   [EItemKind.PLACE]: {
-    category: { type: 'enum', values: Object.values(EPlaceCategory), description: 'sight, food or activity' },
-    dietaryTags: { type: 'string[]', description: 'food places: vegetarian, vegan, gluten_free, halal' },
-    tags: { type: 'string[]', description: 'e.g. outdoor, museum, kid_friendly, viewpoint, seafood, cafe' },
-    opensAt: { type: 'time', description: 'opening time, HH:mm' },
-    closesAt: { type: 'time', description: 'closing time, HH:mm' },
-    priceAmount: { type: 'number', description: 'price per person in EUR' }
+    category: { type: 'enum', values: Object.values(EPlaceCategory), label: 'category', description: 'sight, food or activity' },
+    dietaryTags: { type: 'string[]', label: 'dietary', description: 'food places: vegetarian, vegan, gluten_free, halal' },
+    tags: { type: 'string[]', label: 'tags', description: 'e.g. outdoor, museum, kid_friendly, viewpoint, seafood, cafe' },
+    opensAt: { type: 'time', label: 'opens', description: 'opening time, HH:mm' },
+    closesAt: { type: 'time', label: 'closes', description: 'closing time, HH:mm' },
+    priceAmount: { type: 'number', label: 'price', description: 'price per person in EUR' }
   }
 }
 

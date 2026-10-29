@@ -1,5 +1,5 @@
 <template>
-  <UCard id="fact-form" ref="card" class="scroll-mt-4">
+  <UCard id="fact-form" class="scroll-mt-4">
     <UForm
       ref="form"
       :schema="CreateFactReqSchema"
@@ -9,7 +9,7 @@
       @submit="onSubmit"
     >
       <h2 class="mb-3 font-display font-bold text-xl text-highlighted">
-        {{ editingFactId ? 'Edit' : 'Add to your profile' }}
+        Add to your profile
       </h2>
 
       <UFormField label="Applies to" name="subjectPersonId">
@@ -61,7 +61,6 @@
         :ui="{ root: 'pb-8.5', error: 'whitespace-normal line-clamp-2' }"
       >
         <UInput
-          ref="valueInput"
           v-model="draft.value"
           placeholder="For example: no red-eye flights"
           maxlength="300"
@@ -71,35 +70,24 @@
         />
       </UFormField>
 
-      <div class="flex flex-wrap gap-2">
-        <UButton
-          type="submit"
-          size="lg"
-          :loading="factSaving"
-          :disabled="!canSubmit"
-        >
-          {{ factSaving ? 'Checking…' : editingFactId ? 'Save' : 'Add to profile' }}
-        </UButton>
-        <UButton
-          v-if="editingFactId"
-          size="lg"
-          color="neutral"
-          variant="ghost"
-          :disabled="factSaving"
-          @click="cancel"
-        >
-          Cancel
-        </UButton>
-      </div>
+      <UButton
+        type="submit"
+        size="lg"
+        class="self-start"
+        :loading="factSaving"
+        :disabled="!canSubmit"
+      >
+        {{ factSaving ? 'Checking…' : 'Add to profile' }}
+      </UButton>
 
       <div role="status" class="mt-3 empty:hidden">
         <div v-if="confirmation" class="flex flex-col gap-1 p-3 rounded-xl bg-primary-50 border border-primary-200">
           <p class="text-sm font-semibold text-primary-900">
-            {{ confirmation.verb }}. The planner uses it the next time it plans.
+            Added. The planner uses it the next time it plans.
           </p>
           <FactReadBack
-            :ruleStatus="confirmation.fact.ruleStatus"
-            :ruleSummary="confirmation.fact.ruleSummary"
+            :ruleStatus="confirmation.ruleStatus"
+            :ruleSummary="confirmation.ruleSummary"
           />
         </div>
       </div>
@@ -117,15 +105,11 @@ import { EPreferenceKind } from '~~/shared/schemas/knowledge-graph/PreferenceKin
 const PARTY = 'party'
 
 const profileStore = useProfileStore()
-const { rows, draft, editingFactId, hasUnsavedEdit, factSaving, confirmation } = storeToRefs(profileStore)
-const { cancel, submit } = useFactForm()
+const { rows, draft, factSaving, confirmation } = storeToRefs(profileStore)
+const { submit } = useFactForm()
 
 // Typed by hand: inferring it from the template is circular (the submit button inside the form reads it)
-const form = useTemplateRef<{ errors: FormErrorWithId[]; setErrors: (errors: FormError[]) => void; clear: () => void }>('form')
-const card = useTemplateRef('card')
-const valueInput = useTemplateRef('valueInput')
-// Below `lg` the form stacks under the graph, so an edit has to bring it into view
-const isStacked = useMediaQuery('(max-width: 1023px)')
+const form = useTemplateRef<{ errors: FormErrorWithId[]; setErrors: (errors: FormError[]) => void }>('form')
 
 const subjectItems = computed(() => rows.value.map(row => ({
   label: row.tone === 'party' ? 'Everyone on the trip' : row.tone === 'traveller' ? `${row.name} (you)` : row.name,
@@ -141,9 +125,7 @@ const subject = computed({
   }
 })
 
-const canSubmit = computed(() => !factSaving.value && !form.value?.errors.length && (editingFactId.value
-  ? hasUnsavedEdit.value
-  : Boolean(draft.value.value.trim())))
+const canSubmit = computed(() => !factSaving.value && !form.value?.errors.length && Boolean(draft.value.value.trim()))
 
 // The last confirmation stays until the traveller changes the form
 function onInput () {
@@ -154,17 +136,4 @@ async function onSubmit () {
   const fieldErrors = await submit()
   if (fieldErrors.length) form.value?.setErrors(fieldErrors)
 }
-
-watch(editingFactId, async (factId, previousId) => {
-  form.value?.clear()
-  if (!isStacked.value) return
-
-  await nextTick()
-  if (factId) {
-    card.value?.$el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    valueInput.value?.inputRef?.focus({ preventScroll: true })
-  } else if (previousId) {
-    document.getElementById(`fact-${previousId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  }
-})
 </script>

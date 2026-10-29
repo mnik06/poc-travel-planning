@@ -33,8 +33,19 @@ ${scope.kind === EItemKind.TRANSPORT
 `
   : ''}
 ${isHard
-  ? 'The test describes an ACCEPTABLE entry: entries that fail it are removed. Summary starts with "Removes", e.g. "Removes flights departing 22:00–05:59".'
-  : 'The test describes a MATCHING entry: entries passing it are preferred. Summary starts with "Prefers", e.g. "Prefers direct connections (0 stops)".'}
+  ? `The test describes an ACCEPTABLE entry, one that is KEPT: entries that fail it are removed. Summary starts with "Removes".
+Worked example, "No red-eye flights" (transport):
+- testJson: {"any": [{"field": "mode", "op": "neq", "value": "flight"}, {"not": {"field": "departs", "op": "between", "value": ["22:00", "05:59"]}}]}
+- summary: "Removes flights departing 22:00–05:59; trains and buses are kept."
+- examplesJson: [{"fields": {"mode": "flight", "departs": "14:35"}, "passes": true}, {"fields": {"mode": "flight", "departs": "22:45"}, "passes": false}, {"fields": {"mode": "train", "departs": "23:10"}, "passes": true}]
+Note the "not": the test says what a kept flight looks like, never what a removed one looks like.`
+  : `The test describes a MATCHING entry: entries passing it are preferred. Summary starts with "Prefers".
+Worked example, "Direct flights" (transport):
+- testJson: {"field": "stops", "op": "eq", "value": 0}
+- summary: "Prefers direct connections (0 stops)."
+- examplesJson: [{"fields": {"mode": "flight", "stops": 0}, "passes": true}, {"fields": {"mode": "flight", "stops": 1}, "passes": false}]`}
+
+examplesJson is 2–6 entries of kind "${scope.kind}"${scope.where ? ` matching ${JSON.stringify(scope.where)}` : ''}, written with the fields above, each with "passes": ${isHard ? 'true when the traveller would keep it, false when the rule must remove it' : 'true when it is what the traveller prefers, false otherwise'}. Decide "passes" from the traveller's text, not from your test: the examples are run through your test and any disagreement rejects the rule. Give at least one passing and one failing entry, and give every example a value for each field your test reads${scope.where ? ' and for the scope fields' : ''}.
 
 If the meaning needs information these fields don't hold (e.g. distance to the airport, star ratings, noise levels), set enforceable=false and say in the note which information is missing, e.g. "The catalogue has no distance to the airport for stays." Never approximate a meaning with an unrelated field.`
 }

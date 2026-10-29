@@ -16,16 +16,14 @@
         <PersonNode name="Everyone" role="Olena and Taras" initials="O+T" tone="party" class="basis-60 shrink-0 py-3 pr-4" />
         <div class="flex-1 basis-72 min-w-0 flex flex-col gap-2.5 pl-6 border-l-2 border-default">
           <ProfileFactCard
-            v-for="(fact, index) in facts"
+            v-for="fact in facts"
             :key="fact.value"
             :kind="fact.kind"
             :domain="fact.domain"
             :value="fact.value"
             :ruleStatus="fact.ruleStatus"
             :ruleSummary="fact.ruleSummary"
-            :editing="index === 1"
             connected
-            editable
             removable
           />
         </div>

@@ -19,13 +19,8 @@
         :value="fact.value"
         :ruleStatus="fact.ruleStatus"
         :ruleSummary="fact.ruleSummary"
-        :editing="fact.id === editingFactId"
-        :editDisabled="factSaving"
-        :removeDisabled="factSaving && fact.id === editingFactId"
         connected
-        editable
         removable
-        @edit="emit('editFact', fact)"
         @remove="emit('removeFact', fact)"
       />
       <p v-if="!row.facts.length" class="py-3 text-muted italic">
@@ -38,12 +33,9 @@
 <script lang="ts" setup>
 defineProps<{
   row: IProfileRow
-  editingFactId: string | null
-  factSaving: boolean
 }>()
 
 const emit = defineEmits<{
-  editFact: [fact: TProfileFact]
   removeFact: [fact: TProfileFact]
   removePerson: []
 }>()

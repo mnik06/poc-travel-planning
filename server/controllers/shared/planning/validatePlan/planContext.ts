@@ -23,6 +23,8 @@ export interface IPlanContext {
   clock: TPlanningClock
   // The agent's gaps, plus the ones code adds when it salvages a plan
   gaps: IPlanGap[]
+  // The trip's notes and the day notes, which an unmet request must quote
+  travellerNotes: string[]
 }
 
 export interface IPlanGap {

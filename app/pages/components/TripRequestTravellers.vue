@@ -14,19 +14,20 @@
         :actions="[{ label: 'Try again', color: 'error', variant: 'outline', onClick: () => emit('retry') }]"
       />
 
-      <div
+      <!-- A wrapping <label> makes the whole card toggle: the checkbox button is its first labelable child -->
+      <label
         v-for="companion in companions"
         v-else
         :key="companion.id"
-        class="flex items-center min-h-11 px-3.5 rounded-xl border border-default"
+        class="flex items-center gap-2 min-h-11 px-3.5 rounded-xl border border-default cursor-pointer
+          hover:bg-elevated/50 transition-colors"
       >
         <UCheckbox
           :modelValue="model.includes(companion.id)"
-          :label="companion.name"
-          class="min-w-0 break-words"
           @update:model-value="toggle(companion.id, $event === true)"
         />
-      </div>
+        <span class="min-w-0 break-words text-sm font-medium text-default">{{ companion.name }}</span>
+      </label>
 
       <ULink :to="{ name: 'profile' }" class="text-sm font-semibold text-primary self-start">
         Edit people in your profile

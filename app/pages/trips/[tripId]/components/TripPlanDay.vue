@@ -34,11 +34,12 @@
       </template>
 
       <TripPlanDayItem
-        v-for="item in visibleItems"
+        v-for="item in day.items"
         :key="item.id"
         :item="item"
         :timeLabel="timeLabels[item.id]"
         :editing="editing"
+        :removed="removedItemIds.includes(item.id)"
       />
 
       <li v-for="(gap, index) in gaps" :key="`gap-${index}`" class="relative">
@@ -52,7 +53,7 @@
         </div>
       </li>
 
-      <li v-if="!visibleItems.length && !gaps.length" class="text-muted italic py-2">
+      <li v-if="!day.items.length && !gaps.length" class="text-muted italic py-2">
         Nothing planned for this day
       </li>
 
@@ -123,9 +124,7 @@ const schema = z.object({
 const editing = computed(() => editable && dayDraft.value?.dayId === day.id)
 const hasErrors = computed<boolean>(() => Boolean(form.value?.errors.length))
 
-const visibleItems = computed(() => editing.value
-  ? day.items.filter(item => !dayDraft.value!.removedItemIds.includes(item.id))
-  : day.items)
+const removedItemIds = computed(() => editing.value ? dayDraft.value!.removedItemIds : [])
 
 async function onSave () {
   const fieldErrors = await editor.save(label)

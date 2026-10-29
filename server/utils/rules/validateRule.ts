@@ -64,6 +64,21 @@ export const collectLeaves = (condition: TRuleCondition, path: string): { path: 
   return [{ path, leaf: condition }]
 }
 
+/** Checks an example entry's fields against the RULE_FIELDS registry; returns readable errors, empty when valid. */
+export const validateExampleFields = (kind: EItemKind, fields: Record<string, unknown>, path: string): string[] => {
+  const registry = RULE_FIELDS[kind]
+
+  return Object.entries(fields).flatMap(([name, value]) => {
+    const field = registry[name]
+    if (!field) return [`${path}.${name}: no such field`]
+
+    const schema = field.type === 'string[]' ? z.array(z.string().trim().min(1)) : scalarSchema(field)
+    const result = schema.safeParse(value)
+
+    return result.success ? [] : [`${path}.${name}: ${z.prettifyError(result.error).replaceAll('\n', ' ')}`]
+  })
+}
+
 /** Checks a rule against the RULE_FIELDS registry; returns readable errors, empty when valid. */
 export const validateRule = (rule: TRule): string[] => {
   const schema = leafSchemaFor(rule.scope.kind)

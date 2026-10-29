@@ -8,6 +8,7 @@ import { EItemKind } from '~~/shared/schemas/trips/ItemKind'
 import { EMessageAuthor } from '~~/shared/schemas/trips/MessageAuthor'
 import { EMessageKind } from '~~/shared/schemas/trips/MessageKind'
 import { RunExclusionSchema } from '~~/shared/schemas/trips/RunExclusionSchema'
+import { UnmetRequestSchema } from '~~/shared/schemas/trips/UnmetRequestSchema'
 import { ERunStatus } from '~~/shared/schemas/trips/RunStatus'
 import { TransportDetailsSchema } from '~~/shared/schemas/trips/TransportDetailsSchema'
 import { ETripStatus } from '~~/shared/schemas/trips/TripStatus'
@@ -85,7 +86,8 @@ export const TripResSchema = z.object({
   planRun: z.object({
     id: z.uuid(),
     finishedAt: isoDateTime,
-    exclusions: z.array(RunExclusionSchema)
+    exclusions: z.array(RunExclusionSchema),
+    unmetRequests: z.array(UnmetRequestSchema)
   }).nullable()
 })
 

@@ -45,6 +45,13 @@ export const getTrip = async (user: TUser, tripId: string) => {
     unverifiedFacts,
     messages,
     latestRun: latestRun ?? null,
-    planRun: planRun ? { id: planRun.id, finishedAt: planRun.finishedAt!, exclusions: planRun.exclusions } : null
+    planRun: planRun
+      ? {
+        id: planRun.id,
+        finishedAt: planRun.finishedAt!,
+        exclusions: planRun.exclusions,
+        unmetRequests: planRun.draftPlan?.unmetRequests ?? []
+      }
+      : null
   }
 }

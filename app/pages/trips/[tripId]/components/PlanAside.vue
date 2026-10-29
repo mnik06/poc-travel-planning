@@ -1,5 +1,5 @@
 <template>
-  <aside aria-label="How this plan was made" class="flex flex-col gap-5 min-w-0">
+  <aside aria-label="How this plan was made" class="flex flex-col gap-6 min-w-0">
     <section class="flex flex-col gap-3 p-5 rounded-2xl bg-default border border-default">
       <h2 class="font-display font-bold text-xl text-highlighted">
         Rules applied
@@ -15,9 +15,7 @@
         <div class="text-[13px] text-ember-800">
           {{ rule.subjectName }}, {{ DOMAIN_LABELS[rule.domain] }}
         </div>
-        <div class="text-sm break-words">
-          Removed {{ rule.names.length }} {{ rule.names.length === 1 ? 'option' : 'options' }}: {{ formatNames(rule.names) }}.
-        </div>
+        <PlanRemovedOptions :names="rule.names" />
       </div>
       <p v-if="!rules.length" class="text-sm">
         No rule removed an option for this plan.

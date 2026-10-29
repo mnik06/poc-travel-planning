@@ -67,9 +67,13 @@ export const finishRun = async ({ tripId, runId, plan, days, entriesByRef }: IFi
 
     return planDay.items.map((item, position) => toTripItem(tripId, day.id, position, entriesByRef.get(item.ref)!, item))
   })
-  const titles = plan.days
-    .map(planDay => ({ day: dayByDate.get(planDay.date), title: planDay.title }))
-    .filter((t): t is { day: TTripDay; title: string } => Boolean(t.day && t.title && !t.day.title))
+  // A planner title describes that plan only: each run replaces it, or clears it when the new plan gives none,
+  // so a re-plan never keeps "Day trip to Sintra" over a day without Sintra. The traveller's own titles stay
+  const titleByDate = new Map(plan.days.map(planDay => [planDay.date, planDay.title ?? null]))
+  const titles = days
+    .filter(day => !day.titleSetByTraveller)
+    .map(day => ({ day, title: titleByDate.get(day.date) ?? null }))
+    .filter(({ day, title }) => title !== day.title)
 
   const finished = await useDrizzle().transaction(async (tx) => {
     const txRepos = buildRepos(tx)
@@ -92,7 +96,7 @@ export const finishRun = async ({ tripId, runId, plan, days, entriesByRef }: IFi
       txRepos.tripItemsRepo.insertTripItems(carried.items),
       ...[...carried.dayNotes].map(([dayId, note]) => txRepos.tripDaysRepo.updateTripDay(tripId, dayId, { note })),
       txRepos.tripGapsRepo.insertTripGaps(plan.gaps.map(gap => ({ tripId, ...gap }))),
-      ...titles.map(({ day, title }) => txRepos.tripDaysRepo.fillTripDayTitle(day.id, title)),
+      ...titles.map(({ day, title }) => txRepos.tripDaysRepo.setPlannerDayTitle(day.id, title)),
       txRepos.tripsRepo.updateTripStatus(tripId, ETripStatus.READY, null),
       txRepos.tripMessagesRepo.insertTripMessages([
         { tripId, author: EMessageAuthor.AGENT, kind: EMessageKind.READY, body: buildReadyMessage(plan, replanned) }

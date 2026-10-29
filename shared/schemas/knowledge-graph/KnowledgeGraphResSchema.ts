@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { EPersonRole } from '~~/shared/schemas/knowledge-graph/PersonRole'
 import { EPreferenceDomain } from '~~/shared/schemas/knowledge-graph/PreferenceDomain'
 import { EPreferenceKind } from '~~/shared/schemas/knowledge-graph/PreferenceKind'
+import { RuleExampleSchema } from '~~/shared/schemas/knowledge-graph/RuleExampleSchema'
 import { ERuleStatus } from '~~/shared/schemas/knowledge-graph/RuleStatus'
 
 export const KnowledgeGraphResSchema = z.object({
@@ -26,7 +27,8 @@ export const KnowledgeGraphResSchema = z.object({
       value: z.string(),
       ruleStatus: z.enum(ERuleStatus),
       ruleSummary: z.string().nullable(),
-      ruleNote: z.string().nullable()
+      ruleNote: z.string().nullable(),
+      ruleExamples: z.array(RuleExampleSchema).nullable()
     })
   ])),
   edges: z.array(z.object({

@@ -109,14 +109,14 @@ No HTTP endpoint changes. `TripRes` is unchanged; the notification columns are n
 
 ```ts
 // server/services/twilio — thin wrapper, no business logic
-useTwilioService().isConfigured(): boolean   // twilioAccountSid && twilioAuthToken && twilioWhatsAppFrom all non-empty
+useTwilioService().isConfigured(): boolean   // twilioAccountSid && twilioAuthToken && twilioWhatsappFrom all non-empty
 useTwilioService().sendWhatsAppMessage({ to: string /* E.164, e.g. +48123456789 */, body: string })
   : Promise<{ sid: string }>                 // throws an error carrying `ref`: '<twilio code>' | 'timeout' | 'network' | 'http_<status>'
 
 // Twilio REST call it makes
 // POST https://api.twilio.com/2010-04-01/Accounts/{twilioAccountSid}/Messages.json
 // Authorization: Basic base64(sid:authToken); Content-Type: application/x-www-form-urlencoded
-// From=whatsapp:{twilioWhatsAppFrom}&To=whatsapp:{to}&Body={body}
+// From=whatsapp:{twilioWhatsappFrom}&To=whatsapp:{to}&Body={body}
 // 201 → { sid: 'SM…' } · 4xx → { code: 63015, message, status }
 
 // server/controllers/shared/planning/onRunFinished — was (tripId, status)
@@ -128,7 +128,7 @@ finishTripRun(runId, status, failureReason, notificationStatus: 'pending' | 'ski
 // runtimeConfig (server-only) — env NUXT_TWILIO_ACCOUNT_SID / NUXT_TWILIO_AUTH_TOKEN / NUXT_TWILIO_WHATSAPP_FROM
 twilioAccountSid: ''
 twilioAuthToken: ''
-twilioWhatsAppFrom: ''   // .env.example pre-fills the sandbox number +14155238886
+twilioWhatsappFrom: ''   // .env.example pre-fills the sandbox number +14155238886
 ```
 
 Fly secrets for the demo: `NUXT_TWILIO_ACCOUNT_SID`, `NUXT_TWILIO_AUTH_TOKEN`, `NUXT_TWILIO_WHATSAPP_FROM`, `NUXT_PUBLIC_APP_URL`.

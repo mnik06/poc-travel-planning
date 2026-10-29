@@ -14,5 +14,5 @@ interface IProfileRow {
   facts: TProfileFact[]
 }
 
-// "Add to your profile" / "Edit" form, shaped like `CreateFactReqSchema`
+// "Add to your profile" form, shaped like `CreateFactReqSchema`
 type TFactDraft = import('~~/shared/schemas/knowledge-graph/CreateFactReqSchema').TCreateFactReq

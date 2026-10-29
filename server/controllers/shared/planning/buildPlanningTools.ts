@@ -160,9 +160,10 @@ export const buildPlanningTools = (args: IBuildPlanningToolsArgs) => {
 
   const checkPlan = async (input: TSavePlanInput) => {
     const refs = [...new Set(input.days.flatMap(day => day.items.map(item => item.ref)))]
-    const [planEntries, items] = await Promise.all([
+    const [planEntries, items, days] = await Promise.all([
       repos.catalogueEntriesRepo.findCatalogueEntriesByRefs(refs),
-      repos.tripItemsRepo.findTripItemsByTripId(trip.id)
+      repos.tripItemsRepo.findTripItemsByTripId(trip.id),
+      repos.tripDaysRepo.findTripDaysByTripId(trip.id)
     ])
     const entriesByRef = new Map([...candidates, ...planEntries].map(entry => [entry.ref, entry]))
     const removedRefs = new Set(items.filter(item => item.removedAt !== null).map(item => item.source))
@@ -176,6 +177,7 @@ export const buildPlanningTools = (args: IBuildPlanningToolsArgs) => {
       removedRefs,
       clock,
       exclusions: [...exclusions.values()],
+      travellerNotes: [trip.notes, ...days.map(day => day.note)].filter(note => note !== null),
       salvage: true
     })
   }
