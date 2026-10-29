@@ -34,6 +34,10 @@ export const CreateTripReqSchema = z.object({
   if (req.whatsappOptIn && !req.whatsappNumber) {
     ctx.addIssue({ code: 'custom', path: ['whatsappNumber'], message: 'WhatsApp number is required to get the message' })
   }
+  // A number is stored only with consent to message it
+  if (req.whatsappNumber && !req.whatsappOptIn) {
+    ctx.addIssue({ code: 'custom', path: ['whatsappOptIn'], message: 'Tick this to get the message, or clear the number' })
+  }
 })
 
 export type TCreateTripReq = z.infer<typeof CreateTripReqSchema>

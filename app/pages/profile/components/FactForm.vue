@@ -52,11 +52,12 @@
         />
       </UFormField>
 
-      <!-- Two lines under the field: the server's "couldn't check" messages are longer than one -->
+      <!-- Two lines under the field: the server's "couldn't check" messages are longer than one.
+           The error hangs from the top of that space, so a one-line error stays next to the input -->
       <UFormField
         label="What is it?"
         name="value"
-        :ui="{ root: 'pb-8.5', error: 'whitespace-normal line-clamp-2' }"
+        :ui="{ root: 'pb-8.5', error: 'bottom-auto top-[calc(100%-var(--spacing)*8)] whitespace-normal line-clamp-2' }"
       >
         <UInput
           v-model="draft.value"

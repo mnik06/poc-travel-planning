@@ -113,6 +113,12 @@ watch(() => state.whatsappOptIn, () => {
   numberErrorShown ||= Boolean(form.value?.errors.some(error => error.name === 'whatsappNumber'))
   if (numberErrorShown) form.value?.validate({ name: ['whatsappNumber'], silent: true })
 })
+// Same the other way: clearing the number must lift the opt-in's "tick this" error
+watch(() => state.whatsappNumber, () => {
+  if (form.value?.errors.some(error => error.name === 'whatsappOptIn')) {
+    form.value.validate({ name: ['whatsappOptIn'], silent: true })
+  }
+})
 
 async function onSubmit (event: FormSubmitEvent<TCreateTripReq>): Promise<void> {
   const fieldErrors = await submit(event.data)

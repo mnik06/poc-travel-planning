@@ -117,6 +117,7 @@ export const buildPlanningTools = (args: IBuildPlanningToolsArgs) => {
     const removed: TRunExclusion[] = []
     const results = inRoute.flatMap((entry) => {
       const violated = findViolatedFacts(entry, facts.hard)
+
       if (violated.length > 0) {
         removed.push(...toExclusions(entry, violated, facts))
 
@@ -186,6 +187,7 @@ export const buildPlanningTools = (args: IBuildPlanningToolsArgs) => {
     if (signal.aborted) return RUN_OVER
 
     const { errors, plan, salvaged } = await checkPlan(input)
+
     if (plan && !salvaged) {
       lastRejected = undefined
       await repos.tripRunsRepo.updateTripRunDraftPlan(runId, plan)

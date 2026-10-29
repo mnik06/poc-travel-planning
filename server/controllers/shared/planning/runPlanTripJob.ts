@@ -161,10 +161,11 @@ const plan = async ({ tripId, runId }: IPlanTripJob) => {
     tools,
     signal,
     resume: started.resume
-  }), remainingMs, controller).then(() => false, (error: unknown) => {
-    if (error instanceof RunStop && error.reason === RUN_FAILURE.timeout) return true
-    throw error
-  })
+  }), remainingMs, controller)
+    .then(() => false, (error: unknown) => {
+      if (error instanceof RunStop && error.reason === RUN_FAILURE.timeout) return true
+      throw error
+    })
 
   let settled = await repos.tripRunsRepo.findTripRunById(runId)
   if (!settled?.draftPlan && await salvageLastAttempt()) settled = await repos.tripRunsRepo.findTripRunById(runId)
