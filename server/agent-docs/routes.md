@@ -13,11 +13,14 @@ server/api/
 │   └── [tripId]/
 │       ├── replan.post.ts                # new run over the edited trip (409 while planning)
 │       └── days/[dayId].patch.ts         # "Save day": title, note, item removals and notes in one request
+├── catalogue/
+│   ├── index.get.ts                      # entry count + whether seeding is enabled
+│   └── seed.post.ts                      # upsert the fixture catalogue (NUXT_CATALOGUE_SEED_ENABLED only)
 ├── knowledge-graph/
 │   ├── index.get.ts                      # people + facts as nodes/edges
 │   ├── people/                           # add / remove companions
 │   └── facts/                            # create / edit (recompiles the rule) / delete
-├── auth/signup.post.ts, cities.get.ts, me.get.ts
+├── auth/signup.post.ts, cities.get.ts, me.get.ts, me.patch.ts
 └── health.get.ts
 ```
 

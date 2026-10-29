@@ -1,6 +1,6 @@
 ## Project Overview
 
-**Trip Planner backend** — Nuxt server (Nitro / H3) exposing a typed REST API at `/api/*`. Owns all business logic, transactional database writes, the background planning-agent run, and the outbound WhatsApp notification (planned).
+**Trip Planner backend** — Nuxt server (Nitro / H3) exposing a typed REST API at `/api/*`. Owns all business logic, transactional database writes, the background planning-agent run, and the outbound WhatsApp notification.
 
 ## Tech Stack
 
@@ -9,7 +9,7 @@
 - **Zod v4** for request/response validation at the API boundary
 - **LangGraph Deep Agents** (`deepagents`, JS) for the planning agent, behind `server/services/agent/`
 - **pg-boss** durable job queue (schema `pgboss`), behind `server/services/queue/`; the worker starts with the server (`server/plugins/planning-worker.ts`)
-- **Twilio** (WhatsApp sandbox) for the "plan is ready / failed" message, behind `server/services/twilio/` — planned
+- **Twilio** (WhatsApp sandbox) for the "plan is ready / failed" message, behind `server/services/twilio/`
 - **pnpm** as the package manager
 
 Supabase Auth (email + password) via `@nuxtjs/supabase`; `server/middleware/01.auth.ts` verifies the session cookie and sets `event.context.user`. Data access is Postgres via Drizzle only — the Supabase client is used for auth, never `.from(...)`.
@@ -44,7 +44,7 @@ controller → (repo | service | useDrizzle().transaction)
 - The controller hands the agent service its **tools** (read knowledge graph, search catalogue, write plan) as functions backed by repos. The agent service never imports repos or Drizzle
 - Every place, time and price written into the plan comes from a tool result or the trip; each item records its source of fact. Missing data is stated, never invented. Hard constraints filter, preferences rank, preferences are never made up
 - The run ends by setting `ready` or `failed` — a thrown error, timeout or ungrounded output ends as `failed` with a reason, never stuck in `planning`. Only one run per trip at a time
-- After the terminal status is committed, send the WhatsApp message (only if opted in) with a link built from `useRuntimeConfig().public.appUrl`. A failed send is logged and does not change the trip status
+- After the terminal status is committed, send the WhatsApp message (only if opted in) with a link built from `useRuntimeConfig().public.appUrl`. A failed send is logged and does not change the trip status. Each run records its outcome (`trip_runs.notification_status`); see the planning README
 - A re-run reads the trip as currently edited by the traveller
 
 ### Schema Boundaries

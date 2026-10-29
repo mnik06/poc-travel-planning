@@ -1,4 +1,5 @@
 import type { TSignUpReq } from '~~/shared/schemas/auth/SignUpReqSchema'
+import type { TUpdateMeReq } from '~~/shared/schemas/users/UpdateMeReqSchema'
 
 class AuthService {
   signUp (body: TSignUpReq) {
@@ -7,6 +8,10 @@ class AuthService {
 
   getMe () {
     return $fetch('/api/me')
+  }
+
+  updateMe (body: TUpdateMeReq) {
+    return $fetch('/api/me', { method: 'PATCH', body })
   }
 }
 

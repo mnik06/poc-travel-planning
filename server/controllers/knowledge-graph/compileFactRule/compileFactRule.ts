@@ -5,7 +5,7 @@ import { buildCompileFactRuleMessage, buildCompileFactRuleSystemPrompt } from '.
 import { useAgentService } from '~~/server/services/agent/agent.service'
 import type { TCompiledFactRule } from '~~/server/types/knowledge-graph/CompiledFactRule'
 import { createUserError } from '~~/server/utils/errorUtils'
-import { validateRule } from '~~/server/utils/rules/validateRule'
+import { collectLeaves, validateRule } from '~~/server/utils/rules/validateRule'
 import { DOMAIN_SCOPE } from '~~/shared/constants/ruleFields'
 import type { EPreferenceDomain } from '~~/shared/schemas/knowledge-graph/PreferenceDomain'
 import type { EPreferenceKind } from '~~/shared/schemas/knowledge-graph/PreferenceKind'
@@ -27,6 +27,15 @@ const CompileOutputSchema = z.object({
   note: z.string().nullable().describe('when not enforceable: which information the catalogue would need')
 })
 
+// `arrives` is a clock time, so "arrives < 22:00" alone keeps a flight landing at 00:23 the next day
+const checkNextDayArrival = (rule: TRule) => {
+  const fields = new Set(collectLeaves(rule.test, 'test').map(({ leaf }) => (leaf as { field?: string }).field))
+
+  return fields.has('arrives') && !fields.has('arrivesNextDay')
+    ? ['a test on arrives must also test arrivesNextDay, or an arrival after midnight passes as early']
+    : []
+}
+
 const parseTest = (testJson: string | null, scope: TRule['scope']): { rule?: TRule; errors: string[] } => {
   if (!testJson) return { errors: ['testJson is empty although enforceable is true'] }
 
@@ -43,7 +52,7 @@ const parseTest = (testJson: string | null, scope: TRule['scope']): { rule?: TRu
   // The scope comes from the domain, never from the model
   const rule: TRule = { scope, test: parsed.data }
 
-  return { rule, errors: validateRule(rule) }
+  return { rule, errors: [...validateRule(rule), ...checkNextDayArrival(rule)] }
 }
 
 /**

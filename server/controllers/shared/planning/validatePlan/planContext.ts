@@ -5,6 +5,7 @@ import type { TSavePlanInput } from '~~/server/types/agent/SavePlanInput'
 import type { TCatalogueEntry } from '~~/server/types/catalogue/CatalogueEntry'
 import type { TCitedFact } from '~~/shared/schemas/trips/CitedFactSchema'
 import type { TTrip } from '~~/server/types/trips/Trip'
+import type { EGapReason } from '~~/shared/schemas/trips/GapReason'
 import { EItemKind } from '~~/shared/schemas/trips/ItemKind'
 
 export type TTransportEntry = Extract<TCatalogueEntry, { kind: EItemKind.TRANSPORT }>
@@ -20,6 +21,14 @@ export interface IPlanContext {
   // Catalogue refs of items the traveller removed
   removedRefs: Set<string>
   clock: TPlanningClock
+  // The agent's gaps, plus the ones code adds when it salvages a plan
+  gaps: IPlanGap[]
+}
+
+export interface IPlanGap {
+  kind: EItemKind
+  date?: string | null
+  reason: EGapReason
 }
 
 // One accepted plan item: catalogue entry resolved, times applied, citations checked
@@ -29,6 +38,17 @@ export interface IPlacedItem {
   time: string
   why: string
   citedFacts: TCitedFact[]
+}
+
+// What code does about an issue when it salvages a plan instead of rejecting it; none = the item was never placed
+export type TPlanFix =
+  | { drop: IPlacedItem } |
+  { addGap: { kind: EItemKind; date: string | null } } |
+  { dropGap: IPlanGap }
+
+export interface IPlanIssue {
+  message: string
+  fix?: TPlanFix
 }
 
 export const label = (entry: TCatalogueEntry) => `"${entry.name}" (${entry.ref})`
@@ -49,5 +69,5 @@ export const isInbound = (ctx: IPlanContext, item: IPlacedItem) => {
 
 // A gap without a date covers the whole trip
 export const hasGap = (ctx: IPlanContext, kind: EItemKind, date: string | null) => {
-  return ctx.input.gaps.some(gap => gap.kind === kind && (date === null || !gap.date || gap.date === date))
+  return ctx.gaps.some(gap => gap.kind === kind && (date === null || !gap.date || gap.date === date))
 }

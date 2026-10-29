@@ -4,6 +4,7 @@ import { RunExclusionSchema } from '~~/shared/schemas/trips/RunExclusionSchema'
 import { SavedPlanSchema } from '~~/server/types/trips/SavedPlan'
 import { UnverifiedFactSchema } from '~~/shared/schemas/trips/UnverifiedFactSchema'
 import { ERunStatus } from '~~/shared/schemas/trips/RunStatus'
+import { ENotificationStatus } from '~~/server/types/trips/NotificationStatus'
 
 export const TripRunSchema = z.object({
   id: z.uuid(),
@@ -16,6 +17,9 @@ export const TripRunSchema = z.object({
   unverifiedFacts: z.array(UnverifiedFactSchema),
   startedAt: z.date().nullable(),
   finishedAt: z.date().nullable(),
+  notificationStatus: z.enum(ENotificationStatus).nullable(),
+  notificationRef: z.string().nullable(),
+  notifiedAt: z.date().nullable(),
   createdAt: z.date()
 })
 

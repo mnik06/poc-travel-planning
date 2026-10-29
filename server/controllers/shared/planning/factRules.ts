@@ -55,7 +55,8 @@ export const toCitedFact = (fact: TProfileFact, facts: IRunFacts): TCitedFact =>
   value: fact.value,
   kind: fact.kind,
   domain: fact.domain,
-  subjectName: facts.subjectName(fact)
+  subjectName: facts.subjectName(fact),
+  checkedByCode: isCompiled(fact)
 })
 
 export const exclusionKey = (exclusion: Pick<TRunExclusion, 'ref' | 'factId'>) => `${exclusion.ref}:${exclusion.factId}`

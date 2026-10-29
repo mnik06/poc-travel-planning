@@ -3,6 +3,7 @@ import type { TSavedPlan } from '~~/server/types/trips/SavedPlan'
 import type { TTripRun } from '~~/server/types/trips/TripRun'
 import type { TUnverifiedFact } from '~~/shared/schemas/trips/UnverifiedFactSchema'
 import type { ERunStatus } from '~~/shared/schemas/trips/RunStatus'
+import type { ENotificationStatus } from '~~/server/types/trips/NotificationStatus'
 
 export interface ITripRunsRepo {
   insertTripRun: (tripId: string) => Promise<TTripRun>
@@ -18,6 +19,16 @@ export interface ITripRunsRepo {
   finishTripRun: (
     runId: string,
     status: ERunStatus.SUCCEEDED | ERunStatus.FAILED,
-    failureReason: string | null
+    failureReason: string | null,
+    notificationStatus: ENotificationStatus.PENDING | ENotificationStatus.SKIPPED
   ) => Promise<TTripRun | undefined>
+  // Only settles a pending notification, so a second sender (boot sweep vs a late old process) writes nothing
+  settleTripRunNotification: (
+    runId: string,
+    status: ENotificationStatus.SENT | ENotificationStatus.FAILED | ENotificationStatus.SKIPPED,
+    ref: string | null
+  ) => Promise<TTripRun | undefined>
+  // Oldest first
+  findPendingNotificationTripRuns: (finishedBefore: Date) => Promise<TTripRun[]>
+  expirePendingNotifications: (finishedBefore: Date) => Promise<number>
 }

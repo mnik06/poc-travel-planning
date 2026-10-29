@@ -192,6 +192,11 @@ export const tripRunsTable = pgTable('trip_runs', {
   unverifiedFacts: jsonb().notNull().$type<TUnverifiedFact[]>().default([]),
   startedAt: timestamp({ withTimezone: true }),
   finishedAt: timestamp({ withTimezone: true }),
+  // WhatsApp outcome; null while the run is open and on runs that finished before it was tracked
+  notificationStatus: varchar({ length: 20 }),
+  // Twilio message SID when sent, the error reference when failed
+  notificationRef: varchar({ length: 64 }),
+  notifiedAt: timestamp({ withTimezone: true }),
   createdAt: createdAt()
 }, t => [
   index('trip_runs_trip_id_created_at_idx').on(t.tripId, t.createdAt)

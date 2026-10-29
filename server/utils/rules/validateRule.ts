@@ -56,7 +56,7 @@ const leafSchemaFor = (kind: EItemKind) => {
 }
 
 // The and/or/not structure is already checked by RuleConditionSchema; this walks it to validate each field test
-const collectLeaves = (condition: TRuleCondition, path: string): { path: string; leaf: unknown }[] => {
+export const collectLeaves = (condition: TRuleCondition, path: string): { path: string; leaf: unknown }[] => {
   if ('all' in condition) return condition.all.flatMap((c, i) => collectLeaves(c, `${path}.all[${i}]`))
   if ('any' in condition) return condition.any.flatMap((c, i) => collectLeaves(c, `${path}.any[${i}]`))
   if ('not' in condition) return collectLeaves(condition.not, `${path}.not`)

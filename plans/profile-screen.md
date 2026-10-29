@@ -12,74 +12,74 @@ Each criterion is a rule for any user and profile. The `Check:` line is one way 
 
 **Graph view**
 
-- [ ] **AC-1** — The page shows "Your travel profile", the intro "The planner reads only what's stored here. It never adds a rule or preference on its own.", and the legend: Hard rule (solid line) removes options, Preference (dashed line) ranks options.
-- [ ] **AC-2** — "Who travels and what matters to them" shows one row per node, in this order: Everyone (the party), the traveller, then each companion in the order they were added. Each row shows the node's initials, its name as stored, its role line, and the facts whose subject is that node, in the order they were added. A fact whose subject is changed moves to its new node.
+- [x] **AC-1** — The page shows "Your travel profile", the intro "The planner reads only what's stored here. It never adds a rule or preference on its own.", and the legend: Hard rule (solid line) removes options, Preference (dashed line) ranks options.
+- [x] **AC-2** — "Who travels and what matters to them" shows one row per node, in this order: Everyone (the party), the traveller, then each companion in the order they were added. Each row shows the node's initials, its name as stored, its role line, and the facts whose subject is that node, in the order they were added. A fact whose subject is changed moves to its new node.
   _Check:_ the demo user shows Everyone, Olena Kovalenko, Taras.
-- [ ] **AC-3** — Role lines use first names (the first word of each name): Everyone lists them all ("Olena and Taras", "Olena, Taras and Ivan"; "Just you" with no companions); the traveller reads "You, the traveller"; a companion reads "Travels with <traveller's first name>". Everyone's initials are the first letters of up to three people joined with "+" (e.g. "O+T").
-- [ ] **AC-4** — Each fact card shows the text as stored, "Hard rule for <area>" or "Preference for <area>" (area in lowercase: stay, food, transport), and a read-back line: "Read as: <summary>" for a checked fact, or a "Not checked" badge with "Can't be checked automatically: <note>" for an unenforceable one. Hard rules and preferences are told apart by the solid vs dashed connector, not by colour alone.
+- [x] **AC-3** — Role lines use first names (the first word of each name): Everyone lists them all ("Olena and Taras", "Olena, Taras and Ivan"; "Just you" with no companions); the traveller reads "You, the traveller"; a companion reads "Travels with <traveller's first name>". Everyone's initials are the first letters of up to three people joined with "+" (e.g. "O+T").
+- [x] **AC-4** — Each fact card shows the text as stored, "Hard rule for <area>" or "Preference for <area>" (area in lowercase: stay, food, transport), and a read-back line: "Read as: <summary>" for a checked fact, or a "Not checked" badge with "Can't be checked automatically: <note>" for an unenforceable one. Hard rules and preferences are told apart by the solid vs dashed connector, not by colour alone.
   _Check:_ "No red-eye flights" reads "Read as: Removes flights departing 22:00–05:59".
-- [ ] **AC-5** — A node with no facts shows "Nothing stored yet."
+- [x] **AC-5** — A node with no facts shows "Nothing stored yet."
   _Check:_ Taras in the seed.
 
 **Adding and editing facts**
 
-- [ ] **AC-6** — "Add to your profile" has Applies to (Everyone on the trip, "<traveller> (you)", each companion), Area (Stay, Food, Transport), Type (Hard rule — "Options that break it are never suggested"; Preference — "Matching options are ranked higher") and "What is it?". "Add to profile" is disabled until "What is it?" has text.
-- [ ] **AC-7** — While a fact is being saved, the button reads "Checking…" and is disabled; the save can take up to about 40 seconds without the page treating it as failed.
-- [ ] **AC-8** — After a successful add, the fact appears under its node, the form clears "What is it?", and the card shows "Added. The planner uses it the next time it plans." followed by the same read-back line the fact card shows. The confirmation stays until the user types in the form or starts editing a fact.
+- [x] **AC-6** — "Add to your profile" has Applies to (Everyone on the trip, "<traveller> (you)", each companion), Area (Stay, Food, Transport), Type (Hard rule — "Options that break it are never suggested"; Preference — "Matching options are ranked higher") and "What is it?". "Add to profile" is disabled until "What is it?" has text.
+- [x] **AC-7** — While a fact is being saved, the button reads "Checking…" and is disabled; the save can take up to about 40 seconds without the page treating it as failed.
+- [x] **AC-8** — After a successful add, the fact appears under its node, the form clears "What is it?", and the card shows "Added. The planner uses it the next time it plans." followed by the same read-back line the fact card shows. The confirmation stays until the user types in the form or starts editing a fact.
   _Check:_ add the hard rule "Vegetarian" for Taras (Food).
-- [ ] **AC-9** — A fact the catalogue can't check is saved and shown with the "Not checked" badge and its note, both on its card and in the confirmation.
+- [x] **AC-9** — A fact the catalogue can't check is saved and shown with the "Not checked" badge and its note, both on its card and in the confirmation.
   _Check:_ "No hotels near the airport" (Stay).
-- [ ] **AC-10** — When the check fails, nothing is saved, the server's message appears on the "What is it?" field, and everything typed stays in the form.
+- [x] **AC-10** — When the check fails, nothing is saved, the server's message appears on the "What is it?" field, and everything typed stays in the form.
   _Check:_ set an invalid model key and add a fact.
-- [ ] **AC-11** — The edit button on a fact card loads it into the right-hand card, which becomes "Edit" with "Save" and "Cancel", and highlights that fact card. Only one fact is edited at a time: choosing edit on another fact while there are unsaved changes asks "Discard changes?" first. Edit buttons are disabled while a save is checking. Removing the fact being edited, or its companion, leaves edit mode. At phone width, choosing edit scrolls to the form and focuses "What is it?"; Save or Cancel scrolls back to the fact card.
-- [ ] **AC-12** — "Save" is disabled until something differs from the stored fact. Saving updates the fact's text, area, type or subject, returns the card to "Add to your profile", and shows "Saved. The planner uses it the next time it plans." with the fact's read-back; when the text, area or type changed, the read-back shows the new reading. "Cancel" returns the card to "Add to your profile" with nothing changed.
-- [ ] **AC-13** — Removing a fact asks "Remove '<text>'?" first; confirming removes it from the page and from storage; cancelling changes nothing.
+- [x] **AC-11** — The edit button on a fact card loads it into the right-hand card, which becomes "Edit" with "Save" and "Cancel", and highlights that fact card. Only one fact is edited at a time: choosing edit on another fact while there are unsaved changes asks "Discard changes?" first. Edit buttons are disabled while a save is checking. Removing the fact being edited, or its companion, leaves edit mode. At phone width, choosing edit scrolls to the form and focuses "What is it?"; Save or Cancel scrolls back to the fact card.
+- [x] **AC-12** — "Save" is disabled until something differs from the stored fact. Saving updates the fact's text, area, type or subject, returns the card to "Add to your profile", and shows "Saved. The planner uses it the next time it plans." with the fact's read-back; when the text, area or type changed, the read-back shows the new reading. "Cancel" returns the card to "Add to your profile" with nothing changed.
+- [x] **AC-13** — Removing a fact asks "Remove '<text>'?" first; confirming removes it from the page and from storage; cancelling changes nothing.
 
 **Companions**
 
-- [ ] **AC-14** — "Add a companion" (name + Add) under the graph adds a new row with "Nothing stored yet." and the person as a new "Applies to" option; the trip request form lists them the next time it opens. An empty name shows "Enter a name" on the field; Add is disabled while saving, and a failure shows the server's message as a toast.
-- [ ] **AC-15** — Each companion node has a remove button; it asks "Remove <name>?", saying how many of their rules and preferences will be removed with them. Confirming removes the person and those facts.
-- [ ] **AC-16** — A removal the server refuses (a companion on a trip: "<name> is on a trip, so they can't be removed."; a fact or person already gone) closes the confirmation, shows the server's message as a toast, and changes nothing. The traveller has no remove button. Duplicate companion names and duplicate fact texts are allowed without a warning.
+- [x] **AC-14** — "Add a companion" (name + Add) under the graph adds a new row with "Nothing stored yet." and the person as a new "Applies to" option; the trip request form lists them the next time it opens. An empty name shows "Enter a name" on the field; Add is disabled while saving, and a failure shows the server's message as a toast.
+- [x] **AC-15** — Each companion node has a remove button; it asks "Remove <name>?", saying how many of their rules and preferences will be removed with them. Confirming removes the person and those facts.
+- [x] **AC-16** — A removal the server refuses (a companion on a trip: "<name> is on a trip, so they can't be removed."; a fact or person already gone) closes the confirmation, shows the server's message as a toast, and changes nothing. The traveller has no remove button. Duplicate companion names and duplicate fact texts are allowed without a warning.
 
 **Home city**
 
-- [ ] **AC-17** — The "Home city" card shows the user's current home city in a city picker, with "Every trip starts here unless you pick another starting point when you plan." "Save home city" is enabled only after a different city is picked.
-- [ ] **AC-18** — "Save home city" is disabled while saving; a failure shows the server's message as a toast and keeps the picked city. Saving shows "Saved. New trips start from here."; the trip request form's "Starting from" then defaults to the new city without a reload; existing trips keep their origin; a reload still shows the new city.
+- [x] **AC-17** — The "Home city" card shows the user's current home city in a city picker, with "Every trip starts here unless you pick another starting point when you plan." "Save home city" is enabled only after a different city is picked.
+- [x] **AC-18** — "Save home city" is disabled while saving; a failure shows the server's message as a toast and keeps the picked city. Saving shows "Saved. New trips start from here."; the trip request form's "Starting from" then defaults to the new city without a reload; existing trips keep their origin; a reload still shows the new city.
 
 **Shared state**
 
-- [ ] **AC-19** — After any change on the page, the graph shows exactly what is stored: reloading the page shows the same nodes, facts and read-back lines. If a change succeeds but refreshing the graph fails, the page keeps what it showed and says so in a toast. If the first load fails, the page shows the server's message with "Try again", which re-loads the graph.
+- [x] **AC-19** — After any change on the page, the graph shows exactly what is stored: reloading the page shows the same nodes, facts and read-back lines. If a change succeeds but refreshing the graph fails, the page keeps what it showed and says so in a toast. If the first load fails, the page shows the server's message with "Try again", which re-loads the graph.
 
 **Standing: any UI surface**
 
-- [ ] **AC-20** (standing: any UI surface) — Loading, empty and error states each render a distinct, readable surface — never a blank region, a bare spinner with no context, or a silent failure.
-- [ ] **AC-21** (standing: any UI surface) — Every failure the user can cause is surfaced to them — inline on the field/region that caused it, or via a `useToast()` toast carrying the server's message, not a generic one.
-- [ ] **AC-22** (standing: any UI surface) — No caught error at an async or mutation boundary is swallowed by an empty `catch` — it is either shown to the user or rethrown so it reaches the console/server log.
-- [ ] **AC-23** (standing: any UI surface) — Every interactive control is reachable by keyboard, and focus is visible on it.
-- [ ] **AC-24** (standing: any UI surface) — Copy is English and uses the product's terms — the same words the rest of the app uses for the same thing (trip, day, stay, place, transport, planned). Nothing reads as booked, reserved, confirmed or paid.
-- [ ] **AC-25** (standing: any UI surface) — The surface works at phone width (375px) with no horizontal page scroll — the traveller opens it from a WhatsApp link.
+- [x] **AC-20** (standing: any UI surface) — Loading, empty and error states each render a distinct, readable surface — never a blank region, a bare spinner with no context, or a silent failure.
+- [x] **AC-21** (standing: any UI surface) — Every failure the user can cause is surfaced to them — inline on the field/region that caused it, or via a `useToast()` toast carrying the server's message, not a generic one.
+- [x] **AC-22** (standing: any UI surface) — No caught error at an async or mutation boundary is swallowed by an empty `catch` — it is either shown to the user or rethrown so it reaches the console/server log.
+- [x] **AC-23** (standing: any UI surface) — Every interactive control is reachable by keyboard, and focus is visible on it.
+- [x] **AC-24** (standing: any UI surface) — Copy is English and uses the product's terms — the same words the rest of the app uses for the same thing (trip, day, stay, place, transport, planned). Nothing reads as booked, reserved, confirmed or paid.
+- [x] **AC-25** (standing: any UI surface) — The surface works at phone width (375px) with no horizontal page scroll — the traveller opens it from a WhatsApp link.
 
 **Standing: table / list screen** (nodes and fact cards)
 
-- [ ] **AC-26** (standing: table / list screen) — Order is stable and meaningful (days by date/position, items by time/position) and survives a reload.
-- [ ] **AC-27** (standing: table / list screen) — Row actions (edit / remove) take effect without a full page reload, and destructive ones ask for confirmation first.
-- [ ] **AC-28** (standing: table / list screen) — Long values truncate or wrap rather than widening the layout.
+- [x] **AC-26** (standing: table / list screen) — Order is stable and meaningful (days by date/position, items by time/position) and survives a reload.
+- [x] **AC-27** (standing: table / list screen) — Row actions (edit / remove) take effect without a full page reload, and destructive ones ask for confirmation first.
+- [x] **AC-28** (standing: table / list screen) — Long values truncate or wrap rather than widening the layout.
 
 **Standing: form** (add/edit fact, add companion, home city, confirm modals)
 
-- [ ] **AC-29** (standing: form) — Every validation rule fires on the field that caused it, with a message naming what to fix.
-- [ ] **AC-30** (standing: form) — Client validation matches the server's Zod Req schema — anything the server rejects shows its message on the form.
-- [ ] **AC-31** (standing: form) — Submit is blocked while the form is invalid, and the reason is visible without submitting.
-- [ ] **AC-32** (standing: form) — A failed submit preserves everything the user typed.
-- [ ] **AC-33** (standing: form) — Submitting twice quickly does not create two records (or start two agent runs).
-- [ ] **AC-34** (standing: form) — Closing a modal/slideover with unsaved changes warns, or the change is already persisted.
+- [x] **AC-29** (standing: form) — Every validation rule fires on the field that caused it, with a message naming what to fix.
+- [x] **AC-30** (standing: form) — Client validation matches the server's Zod Req schema — anything the server rejects shows its message on the form.
+- [x] **AC-31** (standing: form) — Submit is blocked while the form is invalid, and the reason is visible without submitting.
+- [x] **AC-32** (standing: form) — A failed submit preserves everything the user typed.
+- [x] **AC-33** (standing: form) — Submitting twice quickly does not create two records (or start two agent runs).
+- [x] **AC-34** (standing: form) — Closing a modal/slideover with unsaved changes warns, or the change is already persisted.
 
 **Standing: detail page / slideover** (knowledge-graph view)
 
-- [ ] **AC-35** (standing: detail page / slideover) — The record's identity (trip destination + dates, person name) is visible without scrolling.
-- [ ] **AC-36** (standing: detail page / slideover) — Every section renders with real data, including the ones the feature did not change.
-- [ ] **AC-37** (standing: detail page / slideover) — A record that cannot be loaded (unknown or malformed id) shows why, using the backend's message rather than a generic alert.
-- [ ] **AC-38** (standing: detail page / slideover) — Edits are persisted and survive a reload.
+- [x] **AC-35** (standing: detail page / slideover) — The record's identity (trip destination + dates, person name) is visible without scrolling.
+- [x] **AC-36** (standing: detail page / slideover) — Every section renders with real data, including the ones the feature did not change.
+- [x] **AC-37** (standing: detail page / slideover) — A record that cannot be loaded (unknown or malformed id) shows why, using the backend's message rather than a generic alert.
+- [x] **AC-38** (standing: detail page / slideover) — Edits are persisted and survive a reload.
 
 ## Architecture
 
@@ -158,7 +158,21 @@ None. The knowledge-graph API is implemented (`plans/planning-core.md`). The FE 
 
 ## Decisions taken
 
-_(populated during the build)_
+- **Fly proxy fits the ~40 s save** — Fly's proxy closes a request after ~60 s without a response; no `fly.toml` change, and `$fetch` gets no client timeout (AC-7)
+- **Page moved to `app/pages/profile/index.vue`** — same route name `profile`; gives the page its own `components/`, `composables/` and `profile.store.ts` like `trips/` (layout)
+- **Page-scoped `useProfileStore`** holds the graph, the form draft, the fact being edited and the last confirmation, so the graph column and the side card share them without prop drilling; reset on every visit (AC-11, AC-19)
+- **Entering edit stashes the "Add" form and Save/Cancel restore it** — so "Discard changes?" only fires for unsaved edits of another fact, and nothing typed into "Add" is lost (AC-11, AC-32)
+- **Person initials = first letter of first + last word** ("Olena Kovalenko" → "OK"), one letter for a one-word name (AC-3)
+- **Defaults of the add form**: Applies to Everyone, Area Stay, Type Preference (AC-6)
+- **"What is it?" reserves two lines for its error** — the server's rule-step messages don't fit the one-line slot (AC-10, AC-21)
+- **Server errors on save**: Zod issues go to their fields; anything else (502, 404) goes on "What is it?" (AC-10, AC-30)
+- **Remove buttons stay enabled while a save is checking**, except on the fact being saved; edit buttons are all disabled (AC-11)
+- **A refused removal doesn't re-read the graph** — the toast says why and the page stays as shown (AC-16)
+- **Companion remove copy** counts hard rules and preferences separately ("Their 1 hard rule and 2 preferences will be removed with them.") (AC-15)
+- **Phone-width scroll uses the `lg` breakpoint** (side column stacks below 1024 px), not 375 px (AC-11)
+- **Schema messages that name the fix**: `CreateFactReqSchema.value` max → "Keep it under 300 characters", min → "Describe the rule or preference"; `CreatePersonReqSchema.name` max → "Keep the name under 100 characters" (AC-29)
+- **"Saved. New trips start from here."** is the home-city field's help line, so it doesn't shift the card; it clears when a different city is picked (AC-18)
+- **A fact code can't check reads "Best effort", not "Not checked"** (changes the AC-4/AC-9 copy) — the planner still applies such facts by reading each option, so "Not checked" wrongly suggested they're ignored. The card says "We can't check this one automatically, so it's less reliable. The planner will still do its best to follow it." The compiler's `ruleNote` names catalogue fields, so it stays in the API and is no longer shown (AC-4, AC-9)
 
 ## Verify
 

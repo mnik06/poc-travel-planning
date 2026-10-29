@@ -68,6 +68,12 @@ export default defineNuxtConfig({
     agentRunTimeoutSeconds: 480,
     // Runs mostly wait on the model; the real ceiling is the Anthropic rate limit (lower to 2–3 on a low tier)
     agentWorkerConcurrency: 5,
+    // Shows the "Seed catalogue" button and allows POST /api/catalogue/seed; off unless the deploy turns it on
+    catalogueSeedEnabled: false,
+    // WhatsApp via Twilio; all three empty (local dev) means runs finish with the notification `skipped`
+    twilioAccountSid: '',
+    twilioAuthToken: '',
+    twilioWhatsAppFrom: '',
     public: {
       appUrl: 'http://localhost:3000'
     }

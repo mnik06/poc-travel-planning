@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, lt, sql } from 'drizzle-orm'
 
 import { tripRunsTable } from '~~/server/services/drizzle/schema'
 import type { ITripRunsRepo } from '~~/server/types/repos/ITripRunsRepo'
@@ -6,6 +6,7 @@ import { TripRunSchema } from '~~/server/types/trips/TripRun'
 import { firstOrThrow } from '~~/server/utils/dbUtils'
 import type { TDrizzle } from '~~/server/utils/drizzle'
 import { ERunStatus } from '~~/shared/schemas/trips/RunStatus'
+import { ENotificationStatus } from '~~/server/types/trips/NotificationStatus'
 
 export const tripRunsRepo = (db: TDrizzle): ITripRunsRepo => ({
   async insertTripRun (tripId) {
@@ -64,10 +65,10 @@ export const tripRunsRepo = (db: TDrizzle): ITripRunsRepo => ({
     return row?.rejections ?? 0
   },
 
-  async finishTripRun (runId, status, failureReason) {
+  async finishTripRun (runId, status, failureReason, notificationStatus) {
     const [row] = await db
       .update(tripRunsTable)
-      .set({ status, failureReason, finishedAt: sql`now()` })
+      .set({ status, failureReason, notificationStatus, finishedAt: sql`now()` })
       .where(and(
         eq(tripRunsTable.id, runId),
         inArray(tripRunsTable.status, [ERunStatus.QUEUED, ERunStatus.RUNNING])
@@ -75,5 +76,45 @@ export const tripRunsRepo = (db: TDrizzle): ITripRunsRepo => ({
       .returning()
 
     return row ? TripRunSchema.parse(row) : undefined
+  },
+
+  async settleTripRunNotification (runId, status, ref) {
+    const [row] = await db
+      .update(tripRunsTable)
+      .set({
+        notificationStatus: status,
+        notificationRef: ref,
+        notifiedAt: status === ENotificationStatus.SKIPPED ? null : sql`now()`
+      })
+      .where(and(eq(tripRunsTable.id, runId), eq(tripRunsTable.notificationStatus, ENotificationStatus.PENDING)))
+      .returning()
+
+    return row ? TripRunSchema.parse(row) : undefined
+  },
+
+  async findPendingNotificationTripRuns (finishedBefore) {
+    const rows = await db
+      .select()
+      .from(tripRunsTable)
+      .where(and(
+        eq(tripRunsTable.notificationStatus, ENotificationStatus.PENDING),
+        lt(tripRunsTable.finishedAt, finishedBefore)
+      ))
+      .orderBy(asc(tripRunsTable.finishedAt))
+
+    return TripRunSchema.array().parse(rows)
+  },
+
+  async expirePendingNotifications (finishedBefore) {
+    const rows = await db
+      .update(tripRunsTable)
+      .set({ notificationStatus: ENotificationStatus.FAILED, notificationRef: 'expired', notifiedAt: sql`now()` })
+      .where(and(
+        eq(tripRunsTable.notificationStatus, ENotificationStatus.PENDING),
+        lt(tripRunsTable.finishedAt, finishedBefore)
+      ))
+      .returning({ id: tripRunsTable.id })
+
+    return rows.length
   }
 })

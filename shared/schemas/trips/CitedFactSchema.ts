@@ -10,7 +10,9 @@ export const CitedFactSchema = z.object({
   kind: z.enum(EPreferenceKind),
   domain: z.enum(EPreferenceDomain),
   // "Everyone" for a fact about the whole party
-  subjectName: z.string()
+  subjectName: z.string(),
+  // false = code can't check the fact, so the match is the planner's own reading of the entry
+  checkedByCode: z.boolean().default(true)
 })
 
 export type TCitedFact = z.infer<typeof CitedFactSchema>

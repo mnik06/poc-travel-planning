@@ -6,7 +6,7 @@ export const RUN_FAILURE = {
   noStayInCatalogue: 'The catalogue has no stays at the destination.',
   noStayFits: 'No stay at the destination fits your hard constraints.',
   timeout: 'Planning took too long.',
-  rejectedTwice: 'The plan didn\'t pass our checks twice.',
+  nothingPlannable: 'None of the options the planner picked passed our checks, so there was nothing to plan. Try again.',
   noPlan: 'The planner finished without saving a plan.',
   error: 'Something went wrong while planning.',
   notStarted: 'Planning couldn\'t start. Try again.',
@@ -21,7 +21,7 @@ const plural = (count: number, word: string) => `${count} ${word}${count === 1 ?
 export const buildReadyMessage = (plan: TSavedPlan, replanned: boolean) => {
   const itemCount = plan.days.reduce((sum, day) => sum + day.items.length, 0)
   const gaps = plan.gaps.length > 0
-    ? ` ${plural(plan.gaps.length, 'part')} couldn't be filled from the catalogue — they're listed in the plan.`
+    ? ` ${plural(plan.gaps.length, 'part')} couldn't be filled — they're listed in the plan.`
     : ''
 
   const summary = `${plural(plan.days.length, 'day')} with ${plural(itemCount, 'planned item')}`

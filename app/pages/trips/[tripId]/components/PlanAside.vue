@@ -25,10 +25,10 @@
 
       <template v-if="trip.unverifiedFacts.length">
         <h3 class="font-semibold text-highlighted">
-          Couldn't check
+          Judged by the planner
         </h3>
         <p class="text-sm text-muted">
-          These can't be checked against the catalogue, so the planner didn't rely on them.
+          Code can't check these against the catalogue, so the planner judged them from each option's description.
         </p>
         <ul class="flex flex-col gap-1 text-sm list-disc pl-5">
           <li v-for="fact in trip.unverifiedFacts" :key="fact.id" class="break-words">
@@ -59,6 +59,9 @@
         </div>
         <div class="text-sm break-words">
           Cited by {{ formatNames(preference.names) }}.
+        </div>
+        <div v-if="!preference.checkedByCode" class="text-[13px] text-muted">
+          The planner's judgement, not checked by code.
         </div>
       </div>
       <p v-if="!preferences.length" class="text-sm">

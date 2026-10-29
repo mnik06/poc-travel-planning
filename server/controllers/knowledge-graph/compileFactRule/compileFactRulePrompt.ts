@@ -1,6 +1,7 @@
 import { DOMAIN_SCOPE, RULE_FIELDS, RULE_OPERATORS_BY_TYPE } from '~~/shared/constants/ruleFields'
 import type { EPreferenceDomain } from '~~/shared/schemas/knowledge-graph/PreferenceDomain'
 import { EPreferenceKind } from '~~/shared/schemas/knowledge-graph/PreferenceKind'
+import { EItemKind } from '~~/shared/schemas/trips/ItemKind'
 
 // Field list is generated from RULE_FIELDS, so the model's vocabulary and the validator can't drift apart
 const describeFields = (domain: EPreferenceDomain) => Object.entries(RULE_FIELDS[DOMAIN_SCOPE[domain].kind])
@@ -27,7 +28,10 @@ Condition JSON grammar:
 - {"field": "<name>", "op": "<operator>", "value": <value>}
 - "in"/"nin" take an array; "between" takes [from, to] inclusive, and a time window may wrap past midnight (["22:00","05:59"]); "contains" tests one tag on a list field.
 - Times are "HH:mm", local to the entry's city. Prices are EUR.
-
+${scope.kind === EItemKind.TRANSPORT
+  ? `- "arrives" is the clock time on the arrival day. An overnight arrival (arrivesNextDay true) at 00:30 is later than 23:00 the same day, so every test on "arrives" must also test "arrivesNextDay". "Arrive before 22:00" → {"all": [{"field": "arrivesNextDay", "op": "eq", "value": false}, {"field": "arrives", "op": "lt", "value": "22:00"}]}.
+`
+  : ''}
 ${isHard
   ? 'The test describes an ACCEPTABLE entry: entries that fail it are removed. Summary starts with "Removes", e.g. "Removes flights departing 22:00–05:59".'
   : 'The test describes a MATCHING entry: entries passing it are preferred. Summary starts with "Prefers", e.g. "Prefers direct connections (0 stops)".'}

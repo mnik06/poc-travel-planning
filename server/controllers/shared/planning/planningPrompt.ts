@@ -21,14 +21,17 @@ What a plan must contain:
 Grounding:
 - Use only refs returned by search_catalogue. Never state a name, price or time yourself; code copies them from the catalogue.
 - Hard constraints are already applied: removed entries never appear in search results.
-- Preferences only change which valid entry you pick and the order. Cite a preference (citedFactIds) only when the result lists it in matchesPreferences, and name it in why.
+- Preferences only change which valid entry you pick and the order. Cite a preference (citedFactIds) when the result lists it in matchesPreferences, and name it in why.
+- Facts marked "not checkable by code" still count: judge them yourself from what a result's name, description and attributes say, never from what you know about the world.
+  - A not-checkable hard constraint: leave out any result that clearly breaks it. When that leaves nothing, state the gap as all_excluded.
+  - A not-checkable preference: prefer results that clearly meet it. Cite it on the items you picked for it and say in why what in the result meets it.
+  - When a result says nothing either way, treat it as not meeting the fact.
 - With no matching preference, why starts with "No stored preference applied" and gives the plain reason (the trip notes may be quoted).
-- Facts marked "not checkable" are guidance only — never cite them.
 - Trip notes shape order and pace; they never add an item or a rule.
 - An item the traveller removed stays out unless there is a strong reason; then set readdsRemoved and say why.
 - Keep day titles and notes the traveller set; only suggest titles for days without one.
 
-If save_plan rejects the plan, fix every listed point and save once more. After "Plan saved", stop.`
+If save_plan rejects the plan, fix every listed point and save again — you have two corrections. Fix by swapping in another search result or stating a gap; never repeat a ref you already used for a stay or place. After "Plan saved", stop.`
 
 export const buildPlanningMessage = (trip: TTrip, { now, notBefore }: TPlanningClock) => [
   `Plan trip ${trip.id}: from ${trip.origin.name} (cityId ${trip.origin.id}) to ${trip.destination.name} (cityId ${trip.destination.id}), ${trip.startDate} to ${trip.endDate}.`,

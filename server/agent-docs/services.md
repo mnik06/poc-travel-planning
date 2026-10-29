@@ -4,14 +4,12 @@ Services wrap external providers (Twilio, Deep Agents + the model provider, Supa
 
 ## Folder Structure
 
-Twilio is planned; the rest exists:
-
 ```
 server/services/
 ├── drizzle/
 │   └── schema.ts                # DB schema (Drizzle table definitions)
 ├── twilio/
-│   └── twilio.service.ts        # sendWhatsAppMessage
+│   └── twilio.service.ts        # isConfigured, sendWhatsAppMessage (plain REST via $fetch, no SDK)
 ├── queue/
 │   └── queue.service.ts         # pg-boss: plan-trip queue + dead-letter queue, boot-recovery helpers
 └── agent/
@@ -19,19 +17,6 @@ server/services/
 ```
 
 ## Pattern
-
-```ts
-// server/services/twilio/twilio.service.ts (illustrative — planned)
-export function useTwilioService () {
-  const { twilioAccountSid, twilioAuthToken, twilioWhatsAppFrom } = useRuntimeConfig()
-
-  async function sendWhatsAppMessage ({ to, body }: { to: string, body: string }) {
-    // Twilio Messages API; `whatsapp:` prefixes on from/to
-  }
-
-  return { sendWhatsAppMessage }
-}
-```
 
 ```ts
 // server/services/agent/agent.service.ts (illustrative — planned)
@@ -47,7 +32,7 @@ export function useAgentService () {
 }
 ```
 
-`server/services/agent/agent.service.ts`: `runAgent` builds a Deep Agent on `ChatAnthropic` (`agentModel`) with a `PostgresSaver` checkpointer keyed by `thread_id`, takes an abort signal, can resume a thread from its checkpoint, and registers a harness profile that removes the built-in filesystem and `task` (sub-agent) tools — the agent sees only the tools the controller passes. `compileRule` is one structured-output call on `ruleModel`. The checkpointer owns its tables in the `langgraph` schema and creates them itself via `setup()` on first use — they are not Drizzle-managed and get no migrations. Twilio config keys above are illustrative. Look up the `deepagents` and Twilio APIs via Context7 before changing either service.
+`server/services/agent/agent.service.ts`: `runAgent` builds a Deep Agent on `ChatAnthropic` (`agentModel`) with a `PostgresSaver` checkpointer keyed by `thread_id`, takes an abort signal, can resume a thread from its checkpoint, and registers a harness profile that removes the built-in filesystem and `task` (sub-agent) tools — the agent sees only the tools the controller passes. `compileRule` is one structured-output call on `ruleModel`. The checkpointer owns its tables in the `langgraph` schema and creates them itself via `setup()` on first use — they are not Drizzle-managed and get no migrations. Look up the `deepagents` and Twilio APIs via Context7 before changing either service.
 
 ## Rules
 
@@ -60,6 +45,14 @@ export function useAgentService () {
 - No business logic — the Twilio service sends a message, but it does NOT decide whether the traveller opted in or what the text says. The agent service runs the agent, but the system prompt's rules (grounding, constraints vs preferences, no invented preferences) and the decision of `ready` vs `failed` belong to the controller
 - Never log prompts, model output, phone numbers or message bodies — log trip ids and provider ids/status codes only
 - If an inbound webhook is ever added, its signature verification belongs in the provider's service, not in the route handler
+
+## Twilio
+
+`server/services/twilio/twilio.service.ts` is one form-encoded `POST` to the Messages API (Basic auth, 10 s timeout,
+`retry: false`, `whatsapp:` prefixes added). It throws `TwilioSendError` whose `ref` is the Twilio error code, `timeout`,
+`network` or `http_<status>` — never the provider message, which can echo the number. `isConfigured()` is false unless
+SID, token and sender are all set, so local dev runs without an account. Opt-in, text and retries are the caller's
+(`server/controllers/shared/planning/onRunFinished.ts`).
 
 ## Geocoding
 

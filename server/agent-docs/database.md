@@ -31,7 +31,7 @@ Reads `NUXT_DATABASE_URL` via `useRuntimeConfig()`. One `pg` `Pool` is reused ac
 
 ## Seed
 
-The only seed is the stay/place/transport catalogue, `supabase/seed/catalogue.sql`, applied after migrations on `supabase start` / `pnpm db:reset`. It is generated — deterministically, from a fixed PRNG seed — by `supabase/seed/catalogue/generate-catalogue.ts` from the city data in `cities.ts` (real GeoNames ids, the ones the city picker returns); run `pnpm db:catalogue:generate` and commit both. Attribute shapes must match `server/types/catalogue/` and stay within `RULE_FIELDS`, or compiled rules can't evaluate them. No users or trips are seeded; never seed a `queued`/`running` run (boot recovery would re-send its job and start a real agent run).
+The only seed is the stay/place/transport catalogue, `supabase/seed/catalogue.sql`, applied after migrations on `supabase start` / `pnpm db:reset`. It is generated — deterministically, from a fixed PRNG seed — by `buildCatalogue` (`server/controllers/catalogue/buildCatalogue/`, city data in `catalogueCities.ts` with real GeoNames ids — the ones the city picker returns), written to SQL by `supabase/seed/catalogue/generate-catalogue.ts`; run `pnpm db:catalogue:generate` and commit both. The builder keeps relative imports only, so the script runs under plain tsx. Deployed databases are seeded with the same builder through `POST /api/catalogue/seed` (upsert by ref, gated by `NUXT_CATALOGUE_SEED_ENABLED`). Attribute shapes must match `server/types/catalogue/` and stay within `RULE_FIELDS`, or compiled rules can't evaluate them. No users or trips are seeded; never seed a `queued`/`running` run (boot recovery would re-send its job and start a real agent run).
 
 ## Prefer Drizzle DSL
 

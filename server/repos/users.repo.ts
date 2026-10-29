@@ -31,5 +31,15 @@ export const usersRepo = (db: TDrizzle): IUsersRepo => ({
     const rows = await db.insert(usersTable).values(input).returning()
 
     return UserSchema.parse(firstOrThrow(rows, 'insertUser'))
+  },
+
+  async updateUserHomeCity (userId, homeCity) {
+    const rows = await db
+      .update(usersTable)
+      .set({ homeCity })
+      .where(eq(usersTable.id, userId))
+      .returning()
+
+    return UserSchema.parse(firstOrThrow(rows, 'updateUserHomeCity'))
   }
 })

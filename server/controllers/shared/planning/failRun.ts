@@ -1,4 +1,4 @@
-import { onRunFinished } from './onRunFinished'
+import { notificationStatusFor, onRunFinished } from './onRunFinished'
 import { buildFailedMessage } from './runMessages'
 
 import { buildRepos } from '~~/server/repos'
@@ -14,7 +14,8 @@ import { ETripStatus } from '~~/shared/schemas/trips/TripStatus'
 export const failRun = async (tripId: string, runId: string, reason: string) => {
   const failed = await useDrizzle().transaction(async (tx) => {
     const txRepos = buildRepos(tx)
-    const run = await txRepos.tripRunsRepo.finishTripRun(runId, ERunStatus.FAILED, reason)
+    const trip = await txRepos.tripsRepo.findTripByIdUnscoped(tripId)
+    const run = await txRepos.tripRunsRepo.finishTripRun(runId, ERunStatus.FAILED, reason, notificationStatusFor(trip))
     if (!run) return false
 
     const runs = await txRepos.tripRunsRepo.findTripRunsByTripId(tripId)
@@ -32,7 +33,7 @@ export const failRun = async (tripId: string, runId: string, reason: string) => 
 
   if (failed) {
     console.warn('[planning] run failed', tripId, runId)
-    await onRunFinished(tripId, ETripStatus.FAILED).catch(() => undefined)
+    await onRunFinished(runId)
   }
 
   return failed

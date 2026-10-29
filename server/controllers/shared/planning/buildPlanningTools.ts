@@ -8,6 +8,7 @@ import { validatePlan } from './validatePlan/validatePlan'
 
 import { repos } from '~~/server/repos'
 import { SavePlanInputSchema } from '~~/server/types/agent/SavePlanInput'
+import type { TSavePlanInput } from '~~/server/types/agent/SavePlanInput'
 import { SearchCatalogueInputSchema } from '~~/server/types/agent/SearchCatalogueInput'
 import type { TCatalogueEntry } from '~~/server/types/catalogue/CatalogueEntry'
 import type { TPerson } from '~~/server/types/knowledge-graph/Person'
@@ -15,7 +16,8 @@ import type { TRunExclusion } from '~~/shared/schemas/trips/RunExclusionSchema'
 import type { TTrip } from '~~/server/types/trips/Trip'
 import { EItemKind } from '~~/shared/schemas/trips/ItemKind'
 
-export const MAX_PLAN_REJECTIONS = 2
+// Two corrections; a third failing save is salvaged by code instead of rejected
+export const MAX_PLAN_REJECTIONS = 3
 
 interface IBuildPlanningToolsArgs {
   trip: TTrip
@@ -28,7 +30,7 @@ interface IBuildPlanningToolsArgs {
   clock: TPlanningClock
   // Aborted at the deadline or the final rejection; the model may still call tools after it
   signal: AbortSignal
-  // Called on the rejection that ends the run
+  // Called when the last rejected plan can't be salvaged either: nothing would be left
   onRejectedOut: () => void
 }
 
@@ -61,7 +63,7 @@ export const buildPlanningTools = (args: IBuildPlanningToolsArgs) => {
       value: fact.value,
       enforcement: fact.ruleSummary
         ? `checked by code: ${fact.ruleSummary}`
-        : 'not checkable against the catalogue — use as guidance only, never cite it'
+        : 'not checkable by code — judge it yourself from each result\'s name, description and attributes'
     })),
     ...(facts.preferences.length === 0 && { note: 'There are no stored checkable preferences for this trip.' })
   }), {
@@ -153,9 +155,10 @@ export const buildPlanningTools = (args: IBuildPlanningToolsArgs) => {
     schema: SearchCatalogueInputSchema
   })
 
-  const savePlan = tool(async (input) => {
-    if (signal.aborted) return RUN_OVER
+  // A rejected plan the agent may never fix (it stops, or runs out of tries) is still worth salvaging
+  let lastRejected: TSavePlanInput | undefined
 
+  const checkPlan = async (input: TSavePlanInput) => {
     const refs = [...new Set(input.days.flatMap(day => day.items.map(item => item.ref)))]
     const [planEntries, items] = await Promise.all([
       repos.catalogueEntriesRepo.findCatalogueEntriesByRefs(refs),
@@ -164,7 +167,7 @@ export const buildPlanningTools = (args: IBuildPlanningToolsArgs) => {
     const entriesByRef = new Map([...candidates, ...planEntries].map(entry => [entry.ref, entry]))
     const removedRefs = new Set(items.filter(item => item.removedAt !== null).map(item => item.source))
 
-    const { errors, plan } = validatePlan({
+    return validatePlan({
       input,
       trip,
       dates,
@@ -172,27 +175,55 @@ export const buildPlanningTools = (args: IBuildPlanningToolsArgs) => {
       facts,
       removedRefs,
       clock,
-      exclusions: [...exclusions.values()]
+      exclusions: [...exclusions.values()],
+      salvage: true
     })
-    if (plan) {
+  }
+
+  const savePlan = tool(async (input) => {
+    if (signal.aborted) return RUN_OVER
+
+    const { errors, plan, salvaged } = await checkPlan(input)
+    if (plan && !salvaged) {
+      lastRejected = undefined
       await repos.tripRunsRepo.updateTripRunDraftPlan(runId, plan)
 
       return 'Plan saved. You are done — stop here without further tool calls.'
     }
 
+    lastRejected = input
     const rejections = await repos.tripRunsRepo.incrementTripRunRejections(runId)
-    if (rejections >= MAX_PLAN_REJECTIONS) {
-      onRejectedOut()
-
-      return 'Plan rejected again. The run is over.'
+    if (rejections < MAX_PLAN_REJECTIONS) {
+      return `Plan rejected (attempt ${rejections} of ${MAX_PLAN_REJECTIONS}). Fix every point and call save_plan once more:\n${errors.map(e => `- ${e}`).join('\n')}`
     }
 
-    return `Plan rejected (attempt ${rejections} of ${MAX_PLAN_REJECTIONS}). Fix every point and call save_plan once more:\n${errors.map(e => `- ${e}`).join('\n')}`
+    if (plan) {
+      lastRejected = undefined
+      await repos.tripRunsRepo.updateTripRunDraftPlan(runId, plan)
+
+      return 'Plan saved: code left out every item that failed a check and listed those parts as gaps. Stop here without further tool calls.'
+    }
+
+    onRejectedOut()
+
+    return 'Plan rejected again. The run is over.'
   }, {
     name: 'save_plan',
-    description: 'Save the whole plan once it is complete. Code checks it; a rejected plan can be fixed and saved once more.',
+    description: 'Save the whole plan once it is complete. Code checks it; a rejected plan can be corrected and saved twice more.',
     schema: SavePlanInputSchema
   })
 
-  return [readProfile, readTrip, searchCatalogue, savePlan]
+  // For a run whose agent stopped after a rejection without saving again
+  const salvageLastAttempt = async () => {
+    if (!lastRejected) return false
+
+    const { plan } = await checkPlan(lastRejected)
+    if (!plan) return false
+
+    await repos.tripRunsRepo.updateTripRunDraftPlan(runId, plan)
+
+    return true
+  }
+
+  return { tools: [readProfile, readTrip, searchCatalogue, savePlan], salvageLastAttempt }
 }

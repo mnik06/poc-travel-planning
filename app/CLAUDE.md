@@ -1,6 +1,6 @@
 ## Project Overview
 
-**Trip Planner frontend** — Nuxt 4 SPA for the traveller. Built: the request form (`/`), the trips list, and the trip page (`/trips/:tripId`, Conversation and Plan tabs with day editing). The knowledge-graph view (traveller, companions, preferences, hard constraints) is planned.
+**Trip Planner frontend** — Nuxt 4 SPA for the traveller. Built: the request form (`/`), the trips list, the trip page (`/trips/:tripId`, Conversation and Plan tabs with day editing), and the profile (`/profile`: the knowledge graph with fact and companion editing, and the home city).
 
 ## Tech Stack
 
@@ -39,7 +39,7 @@ page/component → composable → store → service
 
 - All data goes through `server/api/*` via `$fetch('/api/...')` inside a service. The FE has no database or Supabase client
 - **Never type `$fetch` manually** (e.g., `$fetch<TTrip>(...)`). Nuxt auto-generates types from server routes — manual typing overrides this and masks mismatches. Use `$fetch('/api/...')` without generics and let inference work
-- **Auth** — `@nuxtjs/supabase` owns the session (cookie). `useAuthStore()` signs in with `supabase.auth.signInWithPassword`, signs up through `POST /api/auth/signup` (server creates the auth user + `users` row) then signs in, and holds the current user from `GET /api/me`. Every page except `login`, `signup` and `ui-kit` redirects to `/login` without a session (`redirectOptions` in `nuxt.config.ts`); after login the user returns to the page they asked for, so the WhatsApp link still lands on the plan. `guest` middleware keeps signed-in users off the auth pages
+- **Auth** — `@nuxtjs/supabase` owns the session (cookie). `useAuthStore()` signs in with `supabase.auth.signInWithPassword`, signs up through `POST /api/auth/signup` (server creates the auth user + `users` row) then signs in, and holds the current user from `GET /api/me` (the profile changes the home city through `PATCH /api/me` and writes the response back here). Every page except `login`, `signup` and `ui-kit` redirects to `/login` without a session (`redirectOptions` in `nuxt.config.ts`); after login the user returns to the page they asked for, so the WhatsApp link still lands on the plan. `guest` middleware keeps signed-in users off the auth pages
 - **No realtime** — the agent runs in the background on the server. The plan page reads the trip on load; while `status === 'planning'` it refetches (e.g. `useIntervalFn`) until the status is `ready` or `failed`
 
 ### Error Handling

@@ -97,9 +97,25 @@ export const RAIL_LINKS: [string, string][] = [
 ]
 
 export const COUNTRY_RAIL_OPERATOR: Record<string, string> = {
-  PL: 'PKP Intercity', PT: 'CP', ES: 'Renfe', FR: 'SNCF TGV', GB: 'LNER', NL: 'NS International', BE: 'SNCB',
-  DE: 'Deutsche Bahn ICE', AT: 'ÖBB Railjet', CH: 'SBB', CZ: 'České dráhy', HU: 'MÁV', SK: 'ZSSK', SI: 'Slovenske železnice',
-  IT: 'Trenitalia Frecciarossa', DK: 'DSB', SE: 'SJ', NO: 'Vy', UA: 'Ukrzaliznytsia'
+  PL: 'PKP Intercity',
+  PT: 'CP',
+  ES: 'Renfe',
+  FR: 'SNCF TGV',
+  GB: 'LNER',
+  NL: 'NS International',
+  BE: 'SNCB',
+  DE: 'Deutsche Bahn ICE',
+  AT: 'ÖBB Railjet',
+  CH: 'SBB',
+  CZ: 'České dráhy',
+  HU: 'MÁV',
+  SK: 'ZSSK',
+  SI: 'Slovenske železnice',
+  IT: 'Trenitalia Frecciarossa',
+  DK: 'DSB',
+  SE: 'SJ',
+  NO: 'Vy',
+  UA: 'Ukrzaliznytsia'
 }
 
 export const AIRLINES = [
@@ -133,39 +149,118 @@ export const AIRLINES = [
 // Hubs a one-stop flight connects through
 export const HUB_CODES = ['FRA', 'AMS', 'MUC', 'VIE', 'ZRH', 'IST', 'CPH', 'MAD', 'WAW', 'BRU']
 export const HUB_NAMES: Record<string, string> = {
-  FRA: 'Frankfurt', AMS: 'Amsterdam', MUC: 'Munich', VIE: 'Vienna', ZRH: 'Zurich', IST: 'Istanbul', CPH: 'Copenhagen',
-  MAD: 'Madrid', WAW: 'Warsaw', BRU: 'Brussels'
+  FRA: 'Frankfurt',
+  AMS: 'Amsterdam',
+  MUC: 'Munich',
+  VIE: 'Vienna',
+  ZRH: 'Zurich',
+  IST: 'Istanbul',
+  CPH: 'Copenhagen',
+  MAD: 'Madrid',
+  WAW: 'Warsaw',
+  BRU: 'Brussels'
 }
 
 export const BUS_OPERATORS: Record<string, string> = {
-  default: 'FlixBus', PT: 'Rede Expressos', ES: 'Alsa', PL: 'FlixBus', CZ: 'RegioJet', SK: 'RegioJet', LV: 'Lux Express',
-  LT: 'Lux Express', EE: 'Lux Express', UA: 'FlixBus', HR: 'FlixBus', TR: 'Metro Turizm', RS: 'Lasta', BG: 'Union Ivkoni',
-  RO: 'Atlassib', FR: 'BlaBlaCar Bus'
+  default: 'FlixBus',
+  PT: 'Rede Expressos',
+  ES: 'Alsa',
+  PL: 'FlixBus',
+  CZ: 'RegioJet',
+  SK: 'RegioJet',
+  LV: 'Lux Express',
+  LT: 'Lux Express',
+  EE: 'Lux Express',
+  UA: 'FlixBus',
+  HR: 'FlixBus',
+  TR: 'Metro Turizm',
+  RS: 'Lasta',
+  BG: 'Union Ivkoni',
+  RO: 'Atlassib',
+  FR: 'BlaBlaCar Bus'
 }
 
 // Food place styles a country is known for, on top of the generic ones
 export const LOCAL_FOOD: Record<string, string[]> = {
-  PT: ['Tasca', 'Marisqueira', 'Pastelaria'], ES: ['Taberna', 'Tapas Bar', 'Churrería'], IT: ['Trattoria', 'Osteria', 'Pizzeria', 'Gelateria'],
-  FR: ['Bistro', 'Brasserie', 'Boulangerie'], DE: ['Wirtshaus', 'Biergarten', 'Konditorei'], AT: ['Beisl', 'Kaffeehaus', 'Konditorei'],
-  CH: ['Fondue Stübli', 'Konditorei'], PL: ['Bar Mleczny', 'Pierogarnia', 'Cukiernia'], CZ: ['Hospoda', 'Kavárna'], HU: ['Étterem', 'Cukrászda'],
-  GB: ['Pub', 'Fish & Chips', 'Tea Room'], IE: ['Pub', 'Tea Room'], NL: ['Eetcafé', 'Pannenkoekenhuis'], BE: ['Frituur', 'Estaminet'],
-  DK: ['Smørrebrød Bar', 'Bakery'], SE: ['Fika Café', 'Bistro'], NO: ['Fish Market', 'Bakery'], FI: ['Kahvila', 'Fish Market'],
-  GR: ['Taverna', 'Souvlaki Bar', 'Bakery'], TR: ['Meyhane', 'Kebab House', 'Börek Bakery'], HR: ['Konoba', 'Seafood Grill'],
-  UA: ['Varenychna', 'Coffee House'], EE: ['Kohvik'], LV: ['Kafejnīca'], LT: ['Kavinė'], RO: ['Bistro', 'Covrigărie'],
-  BG: ['Mehana', 'Banitsa Bakery'], RS: ['Kafana', 'Pekara'], MT: ['Pastizzeria', 'Fish Grill'], SK: ['Krčma'], SI: ['Gostilna']
+  PT: ['Tasca', 'Marisqueira', 'Pastelaria'],
+  ES: ['Taberna', 'Tapas Bar', 'Churrería'],
+  IT: ['Trattoria', 'Osteria', 'Pizzeria', 'Gelateria'],
+  FR: ['Bistro', 'Brasserie', 'Boulangerie'],
+  DE: ['Wirtshaus', 'Biergarten', 'Konditorei'],
+  AT: ['Beisl', 'Kaffeehaus', 'Konditorei'],
+  CH: ['Fondue Stübli', 'Konditorei'],
+  PL: ['Bar Mleczny', 'Pierogarnia', 'Cukiernia'],
+  CZ: ['Hospoda', 'Kavárna'],
+  HU: ['Étterem', 'Cukrászda'],
+  GB: ['Pub', 'Fish & Chips', 'Tea Room'],
+  IE: ['Pub', 'Tea Room'],
+  NL: ['Eetcafé', 'Pannenkoekenhuis'],
+  BE: ['Frituur', 'Estaminet'],
+  DK: ['Smørrebrød Bar', 'Bakery'],
+  SE: ['Fika Café', 'Bistro'],
+  NO: ['Fish Market', 'Bakery'],
+  FI: ['Kahvila', 'Fish Market'],
+  GR: ['Taverna', 'Souvlaki Bar', 'Bakery'],
+  TR: ['Meyhane', 'Kebab House', 'Börek Bakery'],
+  HR: ['Konoba', 'Seafood Grill'],
+  UA: ['Varenychna', 'Coffee House'],
+  EE: ['Kohvik'],
+  LV: ['Kafejnīca'],
+  LT: ['Kavinė'],
+  RO: ['Bistro', 'Covrigărie'],
+  BG: ['Mehana', 'Banitsa Bakery'],
+  RS: ['Kafana', 'Pekara'],
+  MT: ['Pastizzeria', 'Fish Grill'],
+  SK: ['Krčma'],
+  SI: ['Gostilna']
 }
 
 export const LOCAL_FIRST_NAMES: Record<string, string[]> = {
-  PT: ['Ana', 'João', 'Rita', 'Miguel'], ES: ['Lucía', 'Pablo', 'Carmen', 'Javier'], IT: ['Giulia', 'Marco', 'Sofia', 'Luca'],
-  FR: ['Élise', 'Julien', 'Camille', 'Hugo'], DE: ['Anna', 'Lukas', 'Greta', 'Felix'], AT: ['Lena', 'Jakob'], CH: ['Mia', 'Noah'],
-  PL: ['Zofia', 'Jan', 'Ola', 'Kuba'], CZ: ['Tereza', 'Jakub'], HU: ['Réka', 'Bence'], GB: ['Maggie', 'Oliver', 'Isla'],
-  IE: ['Niamh', 'Seán'], NL: ['Fleur', 'Daan'], BE: ['Lotte', 'Arthur'], DK: ['Freja', 'Mads'], SE: ['Elsa', 'Oskar'],
-  NO: ['Ingrid', 'Henrik'], FI: ['Aino', 'Eero'], GR: ['Eleni', 'Nikos'], TR: ['Elif', 'Emre'], HR: ['Ivana', 'Luka'],
-  UA: ['Oksana', 'Taras', 'Solomiia'], EE: ['Kertu'], LV: ['Laura'], LT: ['Ieva'], RO: ['Ioana'], BG: ['Maria'], RS: ['Milica'],
-  MT: ['Rebecca'], SK: ['Zuzana'], SI: ['Maja']
+  PT: ['Ana', 'João', 'Rita', 'Miguel'],
+  ES: ['Lucía', 'Pablo', 'Carmen', 'Javier'],
+  IT: ['Giulia', 'Marco', 'Sofia', 'Luca'],
+  FR: ['Élise', 'Julien', 'Camille', 'Hugo'],
+  DE: ['Anna', 'Lukas', 'Greta', 'Felix'],
+  AT: ['Lena', 'Jakob'],
+  CH: ['Mia', 'Noah'],
+  PL: ['Zofia', 'Jan', 'Ola', 'Kuba'],
+  CZ: ['Tereza', 'Jakub'],
+  HU: ['Réka', 'Bence'],
+  GB: ['Maggie', 'Oliver', 'Isla'],
+  IE: ['Niamh', 'Seán'],
+  NL: ['Fleur', 'Daan'],
+  BE: ['Lotte', 'Arthur'],
+  DK: ['Freja', 'Mads'],
+  SE: ['Elsa', 'Oskar'],
+  NO: ['Ingrid', 'Henrik'],
+  FI: ['Aino', 'Eero'],
+  GR: ['Eleni', 'Nikos'],
+  TR: ['Elif', 'Emre'],
+  HR: ['Ivana', 'Luka'],
+  UA: ['Oksana', 'Taras', 'Solomiia'],
+  EE: ['Kertu'],
+  LV: ['Laura'],
+  LT: ['Ieva'],
+  RO: ['Ioana'],
+  BG: ['Maria'],
+  RS: ['Milica'],
+  MT: ['Rebecca'],
+  SK: ['Zuzana'],
+  SI: ['Maja']
 }
 
 export const STAY_PREFIX: Record<string, string> = {
-  PT: 'Casa', ES: 'Casa', IT: 'Palazzo', FR: 'Maison', DE: 'Haus', AT: 'Haus', CH: 'Haus', PL: 'Dom', NL: 'Huis', BE: 'Maison',
-  HR: 'Vila', GR: 'Villa', TR: 'Konak'
+  PT: 'Casa',
+  ES: 'Casa',
+  IT: 'Palazzo',
+  FR: 'Maison',
+  DE: 'Haus',
+  AT: 'Haus',
+  CH: 'Haus',
+  PL: 'Dom',
+  NL: 'Huis',
+  BE: 'Maison',
+  HR: 'Vila',
+  GR: 'Villa',
+  TR: 'Konak'
 }

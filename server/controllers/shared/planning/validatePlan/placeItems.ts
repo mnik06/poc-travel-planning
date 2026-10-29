@@ -1,12 +1,13 @@
 import { findMatchedPreferences, findViolatedFacts, toCitedFact } from '../factRules'
 import { isWithinHours } from '../planTime'
 
-import type { IPlacedItem, IPlanContext } from './planContext'
+import type { IPlacedItem, IPlanContext, IPlanIssue } from './planContext'
 import { label } from './planContext'
 
 import type { TSavePlanInput } from '~~/server/types/agent/SavePlanInput'
 import type { TCatalogueEntry } from '~~/server/types/catalogue/CatalogueEntry'
 import { ClockTimeSchema } from '~~/shared/schemas/catalogue/ClockTimeSchema'
+import { EPreferenceKind } from '~~/shared/schemas/knowledge-graph/PreferenceKind'
 import { EItemKind } from '~~/shared/schemas/trips/ItemKind'
 
 type TInputItem = TSavePlanInput['days'][number]['items'][number]
@@ -39,15 +40,18 @@ const resolveTime = (entry: TCatalogueEntry, time: string): { time: string } | {
   return { time }
 }
 
-// A citation is kept only for a stored, compiled preference the entry really matches
+// A checkable preference is cited only when the entry really matches it; one code can't check is the planner's call
 const resolveCitations = (ctx: IPlanContext, entry: TCatalogueEntry, item: TInputItem) => {
   const errors: string[] = []
   const citedFacts: IPlacedItem['citedFacts'] = []
 
   for (const factId of item.citedFactIds) {
     const preference = ctx.facts.preferences.find(fact => fact.id === factId)
-    if (!preference) {
-      errors.push(`${label(entry)} cites ${factId}, which is not a stored, checkable preference. Cite only ids from matchesPreferences.`)
+    const unchecked = ctx.facts.unenforceable.find(fact => fact.id === factId && fact.kind === EPreferenceKind.PREFERENCE)
+    if (unchecked) {
+      citedFacts.push(toCitedFact(unchecked, ctx.facts))
+    } else if (!preference) {
+      errors.push(`${label(entry)} cites ${factId}, which is not a stored preference. Cite only ids from matchesPreferences or not-checkable preferences.`)
     } else if (findMatchedPreferences(entry, [preference]).length === 0) {
       errors.push(`${label(entry)} doesn't match the preference "${preference.value}", so it can't cite it.`)
     } else {
@@ -68,7 +72,9 @@ const checkWhy = (ctx: IPlanContext, entry: TCatalogueEntry, item: TInputItem) =
   return []
 }
 
-const placeItem = (ctx: IPlanContext, date: string, item: TInputItem, usedRefs: Set<string>) => {
+interface IPlaceResult { placed?: IPlacedItem; errors: string[] }
+
+const placeItem = (ctx: IPlanContext, date: string, item: TInputItem, usedRefs: Set<string>): IPlaceResult => {
   const entry = ctx.entriesByRef.get(item.ref)
   if (!entry) return { errors: [`ref "${item.ref}" is not in the catalogue. Use refs from search_catalogue only.`] }
 
@@ -91,30 +97,36 @@ const placeItem = (ctx: IPlanContext, date: string, item: TInputItem, usedRefs: 
   return { placed, errors: [...errors, ...checkWhy(ctx, entry, item)] }
 }
 
-/** Resolves every input item against the catalogue and the item-level rules; day-level rules run on the result. */
+/**
+ * Resolves every input item against the catalogue and the item-level rules; day-level rules run on the result.
+ * An item that fails a check is either never placed or placed with a `drop` fix, so a salvaged plan leaves it out.
+ */
 export const placeItems = (ctx: IPlanContext) => {
-  const errors: string[] = []
+  const issues: IPlanIssue[] = []
   const items: IPlacedItem[] = []
   const titles = new Map<string, string | null>()
   const usedRefs = new Set<string>()
 
   for (const day of ctx.input.days) {
     if (!ctx.dates.includes(day.date)) {
-      errors.push(`Day ${day.date} is not a date of this trip (${ctx.firstDate} to ${ctx.lastDate}).`)
+      issues.push({ message: `Day ${day.date} is not a date of this trip (${ctx.firstDate} to ${ctx.lastDate}).` })
       continue
     }
     if (titles.has(day.date)) {
-      errors.push(`Day ${day.date} appears more than once; send each date once.`)
+      issues.push({ message: `Day ${day.date} appears more than once; send each date once.` })
       continue
     }
     titles.set(day.date, day.title?.trim() || null)
 
     for (const item of day.items) {
-      const result = placeItem(ctx, day.date, item, usedRefs)
-      errors.push(...result.errors.map(error => `${day.date}: ${error}`))
-      if (result.placed) items.push(result.placed)
+      const { placed, errors } = placeItem(ctx, day.date, item, usedRefs)
+      issues.push(...errors.map(error => ({
+        message: `${day.date}: ${error}`,
+        ...(placed && { fix: { drop: placed } })
+      })))
+      if (placed) items.push(placed)
     }
   }
 
-  return { items, titles, errors }
+  return { items, titles, issues }
 }

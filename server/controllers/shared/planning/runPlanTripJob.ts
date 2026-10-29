@@ -139,7 +139,7 @@ const plan = async ({ tripId, runId }: IPlanTripJob) => {
   }
 
   const controller = new AbortController()
-  const tools = buildPlanningTools({
+  const { tools, salvageLastAttempt } = buildPlanningTools({
     trip,
     runId,
     dates,
@@ -149,7 +149,7 @@ const plan = async ({ tripId, runId }: IPlanTripJob) => {
     exclusions,
     clock,
     signal: controller.signal,
-    onRejectedOut: () => { controller.abort(new RunStop(RUN_FAILURE.rejectedTwice)) }
+    onRejectedOut: () => { controller.abort(new RunStop(RUN_FAILURE.nothingPlannable)) }
   })
 
   await runWithDeadline(signal => useAgentService().runAgent({
@@ -161,7 +161,8 @@ const plan = async ({ tripId, runId }: IPlanTripJob) => {
     resume: started.resume
   }), remainingMs, controller)
 
-  const settled = await repos.tripRunsRepo.findTripRunById(runId)
+  let settled = await repos.tripRunsRepo.findTripRunById(runId)
+  if (!settled?.draftPlan && await salvageLastAttempt()) settled = await repos.tripRunsRepo.findTripRunById(runId)
   if (!settled?.draftPlan) throw new RunStop(RUN_FAILURE.noPlan)
 
   const refs = settled.draftPlan.days.flatMap(day => day.items.map(item => item.ref))

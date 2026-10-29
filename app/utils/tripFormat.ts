@@ -71,6 +71,7 @@ export const formatGap = (gap: TTripGapRes) => {
     ? 'Food place'
     : ITEM_KIND_LABELS[gap.kind]
   if (gap.reason === EGapReason.NONE_IN_CATALOGUE) return `${kind}: none in the catalogue`
+  if (gap.reason === EGapReason.NOT_PLANNED) return `${kind}: the planner couldn't fit one that passes our checks`
   if (!gap.facts.length) return `${kind}: nothing fits your rules`
 
   return `${kind}: nothing fits your rule${gap.facts.length > 1 ? 's' : ''} ${formatNames(gap.facts.map(fact => fact.value))}`

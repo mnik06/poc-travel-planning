@@ -1,4 +1,5 @@
 import type { TSignUpReq } from '~~/shared/schemas/auth/SignUpReqSchema'
+import type { TCity } from '~~/shared/schemas/cities/CitySchema'
 import type { TUserRes } from '~~/shared/schemas/users/UserResSchema'
 
 export const useAuthStore = defineStore('authStore', () => {
@@ -25,6 +26,11 @@ export const useAuthStore = defineStore('authStore', () => {
     return user.value
   }
 
+  // The trip request form reads its default origin from here, so it follows without a reload
+  async function updateHomeCity (homeCity: TCity) {
+    user.value = await authService.updateMe({ homeCity })
+  }
+
   async function signOut () {
     await supabase.auth.signOut()
     // Hard reload drops every store holding the previous user's data
@@ -36,6 +42,7 @@ export const useAuthStore = defineStore('authStore', () => {
     signIn,
     signUp,
     fetchMe,
+    updateHomeCity,
     signOut
   }
 })

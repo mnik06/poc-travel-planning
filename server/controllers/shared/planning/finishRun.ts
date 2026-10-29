@@ -1,5 +1,5 @@
 import { carryItemNotes } from './carryItemNotes'
-import { onRunFinished } from './onRunFinished'
+import { notificationStatusFor, onRunFinished } from './onRunFinished'
 import { addMinutes } from './planTime'
 import { buildReadyMessage } from './runMessages'
 
@@ -73,7 +73,8 @@ export const finishRun = async ({ tripId, runId, plan, days, entriesByRef }: IFi
 
   const finished = await useDrizzle().transaction(async (tx) => {
     const txRepos = buildRepos(tx)
-    const run = await txRepos.tripRunsRepo.finishTripRun(runId, ERunStatus.SUCCEEDED, null)
+    const trip = await txRepos.tripsRepo.findTripByIdUnscoped(tripId)
+    const run = await txRepos.tripRunsRepo.finishTripRun(runId, ERunStatus.SUCCEEDED, null, notificationStatusFor(trip))
     if (!run) return false
 
     const [previous, runs] = await Promise.all([
@@ -103,7 +104,7 @@ export const finishRun = async ({ tripId, runId, plan, days, entriesByRef }: IFi
 
   if (finished) {
     console.info('[planning] run succeeded', tripId, runId)
-    await onRunFinished(tripId, ETripStatus.READY).catch(() => undefined)
+    await onRunFinished(runId)
   }
 
   return finished

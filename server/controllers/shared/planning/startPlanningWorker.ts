@@ -1,6 +1,7 @@
 import { failRun } from './failRun'
 import { RUN_FAILURE } from './runMessages'
 import { runPlanTripJob } from './runPlanTripJob'
+import { sweepPendingNotifications } from './sweepPendingNotifications'
 
 import { repos } from '~~/server/repos'
 import { useQueueService } from '~~/server/services/queue/queue.service'
@@ -18,7 +19,10 @@ const requeueRunsWithoutJob = async () => {
   if (jobless.length > 0) console.info('[planning] boot recovery: re-queued runs', jobless.length)
 }
 
-/** Boot: re-queue runs that never got a job, then start the run and dead-letter workers. Safe to call again after a failure. */
+/**
+ * Boot: re-queue runs that never got a job, start the run and dead-letter workers, then sweep unsent WhatsApp
+ * messages in the background. Safe to call again after a failure.
+ */
 export const startPlanningWorker = async () => {
   const queue = useQueueService()
   await requeueRunsWithoutJob()
@@ -28,4 +32,7 @@ export const startPlanningWorker = async () => {
     await failRun(tripId, runId, RUN_FAILURE.stopped)
   })
   await queue.workPlanTripJobs(useRuntimeConfig().agentWorkerConcurrency, runPlanTripJob)
+
+  // Reached once per boot (a failed start throws before it); not awaited, so it never holds up the workers
+  void sweepPendingNotifications()
 }

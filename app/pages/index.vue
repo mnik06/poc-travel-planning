@@ -14,6 +14,8 @@
       </UButton>
     </div>
 
+    <CatalogueSeedNotice />
+
     <div class="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] rounded-[28px] overflow-hidden bg-default border border-default">
       <div class="flex flex-col gap-3 p-6 sm:p-8 lg:p-10 bg-primary">
         <h2 class="font-display font-bold text-3xl sm:text-4xl leading-tight tracking-tight text-inverted">

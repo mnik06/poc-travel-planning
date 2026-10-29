@@ -19,7 +19,7 @@ export const RULE_FIELDS: Record<EItemKind, Record<string, IRuleField>> = {
   [EItemKind.TRANSPORT]: {
     mode: { type: 'enum', values: Object.values(ETransportMode), description: 'flight, train or bus' },
     departs: { type: 'time', description: 'local departure time, HH:mm' },
-    arrives: { type: 'time', description: 'local arrival time, HH:mm' },
+    arrives: { type: 'time', description: 'local arrival time, HH:mm, on the arrival day (see arrivesNextDay)' },
     arrivesNextDay: { type: 'boolean', description: 'arrival is after midnight of the departure day' },
     stops: { type: 'int', description: 'number of stops; 0 = direct' },
     priceAmount: { type: 'number', description: 'price per person in EUR' }
