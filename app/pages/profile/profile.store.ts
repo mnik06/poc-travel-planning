@@ -1,4 +1,3 @@
-import type { TFactRes } from '~~/shared/schemas/knowledge-graph/FactResSchema'
 import type { TKnowledgeGraphRes } from '~~/shared/schemas/knowledge-graph/KnowledgeGraphResSchema'
 import { EPersonRole } from '~~/shared/schemas/knowledge-graph/PersonRole'
 import { EPreferenceDomain } from '~~/shared/schemas/knowledge-graph/PreferenceDomain'
@@ -87,8 +86,6 @@ export const useProfileStore = defineStore('profile', () => {
   const graph = ref<TKnowledgeGraphRes>()
   const draft = ref<TFactDraft>(emptyDraft())
   const factSaving = ref(false)
-  // The fact just added, read back under the form
-  const confirmation = ref<TFactRes | null>(null)
 
   const rows = computed(() => graph.value ? buildRows(graph.value) : [])
 
@@ -105,14 +102,12 @@ export const useProfileStore = defineStore('profile', () => {
     graph.value = undefined
     draft.value = emptyDraft()
     factSaving.value = false
-    confirmation.value = null
   }
 
   return {
     graph,
     draft,
     factSaving,
-    confirmation,
     rows,
     fetchGraph,
     forgetPerson,

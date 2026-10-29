@@ -2,7 +2,7 @@ import type { FormError } from '@nuxt/ui'
 
 /** "Add to your profile": a save waits for the server's rule check (up to ~40 s). */
 export function useFactForm () {
-  const { draft, factSaving, confirmation } = storeToRefs(useProfileStore())
+  const { draft, factSaving } = storeToRefs(useProfileStore())
   const refresh = useProfileRefresh()
 
   // Resolves to errors for the form fields; a failed check lands on "What is it?" with everything typed kept
@@ -11,7 +11,7 @@ export function useFactForm () {
 
     factSaving.value = true
     try {
-      confirmation.value = await knowledgeGraphService.createFact(draft.value)
+      await knowledgeGraphService.createFact(draft.value)
       draft.value.value = ''
       await refresh()
 

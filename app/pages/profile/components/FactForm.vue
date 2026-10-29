@@ -31,7 +31,6 @@
           ]"
           size="lg"
           class="w-full"
-          @update:model-value="onInput"
         />
       </UFormField>
 
@@ -50,7 +49,6 @@
               value: EPreferenceKind.PREFERENCE,
             },
           ]"
-          @update:model-value="onInput"
         />
       </UFormField>
 
@@ -66,7 +64,6 @@
           maxlength="300"
           size="lg"
           class="w-full"
-          @update:model-value="onInput"
         />
       </UFormField>
 
@@ -79,18 +76,6 @@
       >
         {{ factSaving ? 'Checking…' : 'Add to profile' }}
       </UButton>
-
-      <div role="status" class="mt-3 empty:hidden">
-        <div v-if="confirmation" class="flex flex-col gap-1 p-3 rounded-xl bg-primary-50 border border-primary-200">
-          <p class="text-sm font-semibold text-primary-900">
-            Added. The planner uses it the next time it plans.
-          </p>
-          <FactReadBack
-            :ruleStatus="confirmation.ruleStatus"
-            :ruleSummary="confirmation.ruleSummary"
-          />
-        </div>
-      </div>
     </UForm>
   </UCard>
 </template>
@@ -105,7 +90,7 @@ import { EPreferenceKind } from '~~/shared/schemas/knowledge-graph/PreferenceKin
 const PARTY = 'party'
 
 const profileStore = useProfileStore()
-const { rows, draft, factSaving, confirmation } = storeToRefs(profileStore)
+const { rows, draft, factSaving } = storeToRefs(profileStore)
 const { submit } = useFactForm()
 
 // Typed by hand: inferring it from the template is circular (the submit button inside the form reads it)
@@ -121,16 +106,10 @@ const subject = computed({
   get: () => draft.value.subjectPersonId ?? PARTY,
   set: (value: string) => {
     draft.value.subjectPersonId = value === PARTY ? null : value
-    onInput()
   }
 })
 
 const canSubmit = computed(() => !factSaving.value && !form.value?.errors.length && Boolean(draft.value.value.trim()))
-
-// The last confirmation stays until the traveller changes the form
-function onInput () {
-  confirmation.value = null
-}
 
 async function onSubmit () {
   const fieldErrors = await submit()

@@ -186,11 +186,8 @@ KnowledgeGraphResSchema = {
 CreatePersonReqSchema = { name: string(1..100) }   → PersonResSchema = { id, name, role }
 // DELETE /api/knowledge-graph/people/:personId → 204; 400 for the traveller; 409 if on any trip
 
-// POST /api/knowledge-graph/facts — runs compileRule
+// POST /api/knowledge-graph/facts — runs compileRule → 204
 CreateFactReqSchema = { subjectPersonId: uuid | null, kind: EPreferenceKind, domain: EPreferenceDomain, value: string(1..300) }
-// PATCH /api/knowledge-graph/facts/:factId — any subset; a change recompiles
-UpdateFactReqSchema = CreateFactReqSchema.partial()
-FactResSchema = { id, subjectPersonId, kind, domain, value, ruleStatus, ruleSummary, ruleNote, updatedAt }
 // DELETE /api/knowledge-graph/facts/:factId → 204
 // rule step failure → 502 + message; nothing written
 

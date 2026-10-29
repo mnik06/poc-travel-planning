@@ -87,7 +87,7 @@ Each criterion is a rule for any user and profile. The `Check:` line is one way 
 
 The page loads `GET /api/knowledge-graph` through the shared FE knowledge-graph service and groups the nodes by `applies_to` edges into rows: party, traveller, then companions in API order. A page composable owns loading, the mutations and toasts. After every successful mutation it re-loads the graph and replaces what's shown, so the screen never merges responses by hand.
 
-Adding a fact posts `CreateFactReqSchema` (subject `null` for Everyone). The ~40 s worst case must fit the host's request timeout (Fly); the build confirms Fly's proxy limits before relying on it. The server checks the subject, runs the save-time rule step (up to two model calls of 20 s each), and writes one row. The FE keeps the form disabled with "Checking…" and sets no client timeout below 45 s. On a 502 the server's message goes to the "What is it?" field and the form keeps its values. The confirmation uses the returned `FactResSchema` (`ruleStatus`, `ruleSummary`, `ruleNote`) for the read-back. Editing sends `UpdateFactReqSchema` with only the changed fields to `PATCH /api/knowledge-graph/facts/:factId`; the server re-checks the rule only when kind, domain or value changed. Fact and companion removal go through `AppConfirmModal`. The companion confirm counts that person's facts from the loaded graph. A 409 for a companion on a trip shows the server's message as a toast.
+Adding a fact posts `CreateFactReqSchema` (subject `null` for Everyone). The ~40 s worst case must fit the host's request timeout (Fly); the build confirms Fly's proxy limits before relying on it. The server checks the subject, runs the save-time rule step (up to two model calls of 20 s each), and writes one row. The FE keeps the form disabled with "Checking…" and sets no client timeout below 45 s. On a 502 the server's message goes to the "What is it?" field and the form keeps its values. A saved fact shows up in the re-read graph; there is no separate confirmation and no fact editing. Fact and companion removal go through `AppConfirmModal`. The companion confirm counts that person's facts from the loaded graph. A 409 for a companion on a trip shows the server's message as a toast.
 
 The home city is saved with the new `PATCH /api/me`. The server validates `homeCity` with `CitySchema`, updates `users.home_city` for the signed-in user, and returns `UserResSchema`. The FE writes that response into `useAuthStore().user`, so the trip request form's default origin follows it. Trips store their own origin and are unaffected.
 
@@ -117,17 +117,15 @@ UpdateMeReqSchema = z.object({ homeCity: z.object(CitySchema.shape, { error: 'Ch
 //        fact node: { id, type: 'fact', kind: EPreferenceKind, domain: EPreferenceDomain, value, ruleStatus: ERuleStatus, ruleSummary: string | null, ruleNote: string | null }
 // POST   /api/knowledge-graph/people          CreatePersonReqSchema { name } → 201 PersonResSchema { id, name, role }
 // DELETE /api/knowledge-graph/people/:personId → 204 · 400 traveller · 409 "<name> is on a trip, so they can't be removed."
-// POST   /api/knowledge-graph/facts           CreateFactReqSchema { subjectPersonId: uuid | null, kind, domain, value } → 201 FactResSchema
-// PATCH  /api/knowledge-graph/facts/:factId   UpdateFactReqSchema (partial, ≥1 field) → 200 FactResSchema
+// POST   /api/knowledge-graph/facts           CreateFactReqSchema { subjectPersonId: uuid | null, kind, domain, value } → 204
 // DELETE /api/knowledge-graph/facts/:factId   → 204
 // rule step failures → 502 with message ("We couldn't check this right now…" / "We couldn't turn this into a rule…")
-FactResSchema = { id, subjectPersonId: uuid | null, kind, domain, value, ruleStatus, ruleSummary: string | null, ruleNote: string | null, updatedAt }
 ```
 
 ### Reuse — do not reimplement
 
 - The knowledge-graph API, routes and controllers (`server/api/knowledge-graph/**`, `server/controllers/knowledge-graph/`), including `compileFactRule` and its error messages.
-- `KnowledgeGraphResSchema`, `CreatePersonReqSchema`, `PersonResSchema`, `CreateFactReqSchema`, `UpdateFactReqSchema`, `FactResSchema`, enums `EPersonRole`, `ERuleStatus`, `EPreferenceKind`, `EPreferenceDomain` (`shared/schemas/knowledge-graph/`); `CitySchema` (`shared/schemas/cities/`); `UserResSchema` (`shared/schemas/users/`).
+- `KnowledgeGraphResSchema`, `CreatePersonReqSchema`, `PersonResSchema`, `CreateFactReqSchema`, enums `EPersonRole`, `ERuleStatus`, `EPreferenceKind`, `EPreferenceDomain` (`shared/schemas/knowledge-graph/`); `CitySchema` (`shared/schemas/cities/`); `UserResSchema` (`shared/schemas/users/`).
 - `usersRepo` (`server/repos/`). Add an update method there for the home city, not a new repo.
 - `PersonNode`, `ProfileFactCard` (`app/components/profile/`), extended, not duplicated (the card's `subject` suffix isn't used here, because the row shows the subject). `KitProfile` (`app/pages/ui-kit/components/`) updated to show a checked card, a "Not checked" card, the editing highlight, an empty node and companion remove.
 - `CitySelect`, `AppConfirmModal` (`app/components/`); `useModals` (`app/features/platform/modals/`); `useAuthStore` (`app/store/auth.store.ts`); `useAuthErrorMessage` (`app/composables/`) for reading `FetchError.data.message`.

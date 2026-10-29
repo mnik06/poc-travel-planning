@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, or, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, or } from 'drizzle-orm'
 
 import { profileFactsTable } from '~~/server/services/drizzle/schema'
 import { ProfileFactSchema } from '~~/server/types/knowledge-graph/ProfileFact'
@@ -15,16 +15,6 @@ export const profileFactsRepo = (db: TDrizzle): IProfileFactsRepo => ({
       .orderBy(asc(profileFactsTable.createdAt))
 
     return ProfileFactSchema.array().parse(rows)
-  },
-
-  async findProfileFactById (userId, factId) {
-    const [row] = await db
-      .select()
-      .from(profileFactsTable)
-      .where(and(eq(profileFactsTable.userId, userId), eq(profileFactsTable.id, factId)))
-      .limit(1)
-
-    return row ? ProfileFactSchema.parse(row) : undefined
   },
 
   async findProfileFactsForTravellers (userId, personIds) {
@@ -45,16 +35,6 @@ export const profileFactsRepo = (db: TDrizzle): IProfileFactsRepo => ({
     const rows = await db.insert(profileFactsTable).values(input).returning()
 
     return ProfileFactSchema.parse(firstOrThrow(rows, 'insertProfileFact'))
-  },
-
-  async updateProfileFact (userId, factId, update) {
-    const [row] = await db
-      .update(profileFactsTable)
-      .set({ ...update, updatedAt: sql`now()` })
-      .where(and(eq(profileFactsTable.userId, userId), eq(profileFactsTable.id, factId)))
-      .returning()
-
-    return row ? ProfileFactSchema.parse(row) : undefined
   },
 
   async deleteProfileFact (userId, factId) {
