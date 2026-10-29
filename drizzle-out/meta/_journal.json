@@ -43,6 +43,13 @@
       "when": 1793270796885,
       "tag": "0005_fact_rule_examples",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793272380848,
+      "tag": "0006_drop_fact_rule_examples",
+      "breakpoints": true
     }
   ]
 }

@@ -1,8 +1,8 @@
 import { RULE_FIELDS } from '~~/shared/constants/ruleFields'
-import type { TRuleExample } from '~~/shared/schemas/knowledge-graph/RuleExampleSchema'
+import type { TRuleExample } from '~~/server/types/knowledge-graph/RuleExample'
 import type { EItemKind } from '~~/shared/schemas/trips/ItemKind'
 
-/** One example in traveller words, fields in RULE_FIELDS order: "flight, departs 14:35". */
+/** One example in readable words for the compiler's retry message, fields in RULE_FIELDS order: "flight, departs 14:35". */
 export const formatRuleExample = (kind: EItemKind, fields: TRuleExample['fields']) => Object.entries(RULE_FIELDS[kind])
   .flatMap(([name, field]) => {
     const value = fields[name]

@@ -2,7 +2,6 @@ import { z } from 'zod'
 
 import { EPreferenceDomain } from '~~/shared/schemas/knowledge-graph/PreferenceDomain'
 import { EPreferenceKind } from '~~/shared/schemas/knowledge-graph/PreferenceKind'
-import { RuleExampleSchema } from '~~/shared/schemas/knowledge-graph/RuleExampleSchema'
 import { ERuleStatus } from '~~/shared/schemas/knowledge-graph/RuleStatus'
 
 export const FactResSchema = z.object({
@@ -14,7 +13,6 @@ export const FactResSchema = z.object({
   ruleStatus: z.enum(ERuleStatus),
   ruleSummary: z.string().nullable(),
   ruleNote: z.string().nullable(),
-  ruleExamples: z.array(RuleExampleSchema).nullable(),
   updatedAt: z.date().transform(d => d.toISOString())
 })
 

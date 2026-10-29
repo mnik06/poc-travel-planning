@@ -21,8 +21,7 @@ export const getKnowledgeGraph = async (user: TUser): Promise<TKnowledgeGraphRes
       value: fact.value,
       ruleStatus: fact.ruleStatus,
       ruleSummary: fact.ruleSummary,
-      ruleNote: fact.ruleNote,
-      ruleExamples: fact.ruleExamples
+      ruleNote: fact.ruleNote
     }))
   ]
 

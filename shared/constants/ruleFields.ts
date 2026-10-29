@@ -10,7 +10,7 @@ export type TRuleFieldType = 'enum' | 'time' | 'boolean' | 'int' | 'number' | 's
 export interface IRuleField {
   type: TRuleFieldType
   values?: readonly string[]
-  // How an example value reads to the traveller, e.g. "departs 14:35"
+  // How a value reads in a rule check's error, e.g. "departs 14:35"
   label: string
   description: string
 }

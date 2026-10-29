@@ -3,10 +3,10 @@ import { z } from 'zod'
 import { evaluateRule, isRuleInScope } from '~~/server/utils/rules/evaluateRule'
 import { validateExampleFields } from '~~/server/utils/rules/validateRule'
 import { EPreferenceKind } from '~~/shared/schemas/knowledge-graph/PreferenceKind'
-import { RuleExampleSchema } from '~~/shared/schemas/knowledge-graph/RuleExampleSchema'
-import type { TRuleExample } from '~~/shared/schemas/knowledge-graph/RuleExampleSchema'
+import { RuleExampleSchema } from '~~/server/types/knowledge-graph/RuleExample'
+import type { TRuleExample } from '~~/server/types/knowledge-graph/RuleExample'
 import type { TRule } from '~~/shared/schemas/knowledge-graph/RuleSchema'
-import { formatRuleExample } from '~~/shared/utils/ruleExamples'
+import { formatRuleExample } from '~~/server/utils/rules/formatRuleExample'
 
 const ExamplesSchema = z.array(RuleExampleSchema).min(2).max(6)
 
